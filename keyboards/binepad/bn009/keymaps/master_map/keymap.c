@@ -32,7 +32,7 @@ enum custom_keycodes {
     ALT_TAB_INV
 };
 
-const uint16_t PROGMEM lock_screen [] = {CMD_TAB_INV, LCMD(KC_F3), CMD_TAB, COMBO_END};
+const uint16_t PROGMEM lock_screen [] = {CMD_TAB_INV, LCMD(KC_MCTL), CMD_TAB, COMBO_END};
 const uint16_t PROGMEM windows_lock_screen [] = {ALT_TAB_INV, LGUI(KC_D), ALT_TAB, COMBO_END};
 const uint16_t PROGMEM switch_layer1 [] = {LCMD(KC_C), LCMD(KC_V), CMD_TAB_INV, CMD_TAB, COMBO_END};
 const uint16_t PROGMEM switch_layer2 [] = {LCTL(KC_C), LCTL(KC_V), ALT_TAB_INV, ALT_TAB, COMBO_END};
@@ -156,7 +156,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 	[0] = LAYOUT(
       LCMD(KC_C), SCMD(KC_UP), LCMD(KC_V), 
       LCMD(KC_W), QUICK_ADD, LCMD(KC_T),
-      CMD_TAB_INV, LCMD(KC_F3), CMD_TAB
+      CMD_TAB_INV, LCMD(KC_MCTL), CMD_TAB
     ),
 
 	
