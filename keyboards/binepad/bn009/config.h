@@ -27,4 +27,8 @@
 #define LOCKING_SUPPORT_ENABLE
 /* Locking resynchronize hack */
 #define LOCKING_RESYNC_ENABLE
-#define COMBO_COUNT 4
+#define COMBO_COUNT 8
+
+/* Tap dance parameters */
+#define TAPPING_TERM 175
+#define TAPPING_TERM_PER_KEY

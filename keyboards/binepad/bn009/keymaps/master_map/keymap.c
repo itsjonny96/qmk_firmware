@@ -22,7 +22,7 @@ uint16_t cmd_tab_timer = 0;
 uint16_t alt_tab_timer = 0;  
 
 
-enum custom_keycodes {
+enum custom_keycodes{
     LOCK_SCREEN = SAFE_RANGE,
     WINDOWS_LOCK_SCREEN,
     QUICK_ADD,
@@ -32,16 +32,36 @@ enum custom_keycodes {
     ALT_TAB_INV
 };
 
+enum {
+    TD_CT_CP_MC = 0,
+    TD_CT_CP_PC,
+    TD_CLIP
+};
+
+tap_dance_action_t tap_dance_actions[] = {
+    [TD_CT_CP_MC] = ACTION_TAP_DANCE_DOUBLE(LGUI(KC_C), LGUI(KC_X)),
+    [TD_CT_CP_PC] = ACTION_TAP_DANCE_DOUBLE(LCTL(KC_C), LCTL(KC_X)),
+    [TD_CLIP] = ACTION_TAP_DANCE_DOUBLE(LCTL(KC_V), LGUI(KC_V))
+};
+
 const uint16_t PROGMEM lock_screen [] = {CMD_TAB_INV, LCMD(KC_MCTL), CMD_TAB, COMBO_END};
 const uint16_t PROGMEM windows_lock_screen [] = {ALT_TAB_INV, LGUI(KC_D), ALT_TAB, COMBO_END};
-const uint16_t PROGMEM switch_layer1 [] = {LCMD(KC_C), LCMD(KC_V), CMD_TAB_INV, CMD_TAB, COMBO_END};
-const uint16_t PROGMEM switch_layer2 [] = {LCTL(KC_C), LCTL(KC_V), ALT_TAB_INV, ALT_TAB, COMBO_END};
+const uint16_t PROGMEM switch_layer1 [] = {TD(TD_CT_CP_MC), LCMD(KC_V), CMD_TAB_INV, CMD_TAB, COMBO_END};
+const uint16_t PROGMEM switch_layer2 [] = {TD(TD_CT_CP_PC), TD(TD_CLIP), ALT_TAB_INV, ALT_TAB, COMBO_END};
+const uint16_t PROGMEM mac_new_tab [] = {LCTL(KC_TAB), CMD_TAB, COMBO_END};
+const uint16_t PROGMEM mac_close_tab [] = {RCS(KC_TAB), CMD_TAB_INV, COMBO_END};
+const uint16_t PROGMEM win_new_tab [] = {LCTL(KC_TAB), ALT_TAB, COMBO_END};
+const uint16_t PROGMEM win_close_tab [] = {RCS(KC_TAB), ALT_TAB_INV, COMBO_END};
 
 combo_t key_combos[] = {
   COMBO(lock_screen, LOCK_SCREEN),
   COMBO(windows_lock_screen, WINDOWS_LOCK_SCREEN),
   COMBO(switch_layer1, TO(1)),
   COMBO(switch_layer2, TO(0)),
+  COMBO(mac_new_tab, LCMD(KC_T)),
+  COMBO(mac_close_tab, LCMD(KC_W)),
+  COMBO(win_new_tab, LCTL(KC_T)),
+  COMBO(win_close_tab, LCTL(KC_W)),
 };
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
@@ -117,14 +137,14 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
 void matrix_scan_user(void) { // The very important timer.
   if (is_cmd_tab_active) {
-    if (timer_elapsed(cmd_tab_timer) > 1000) {
+    if (timer_elapsed(cmd_tab_timer) > 820) {
       unregister_code(KC_LGUI);
       unregister_code(KC_LSFT);
       is_cmd_tab_active = false;
     }
   }
   if (is_alt_tab_active) {
-    if (timer_elapsed(alt_tab_timer) > 1000) {
+    if (timer_elapsed(alt_tab_timer) > 820) {
       unregister_code(KC_LALT);
       unregister_code(KC_LSFT);
       is_alt_tab_active = false;
@@ -147,15 +167,15 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
      * ,-----------------------.            
      * |  COPY |  MOOM | PASTE |                
      * |-------+-------+-------|
-     * |CLS TAB|QCK ADD|NEW TAB|               
+     * |TAB BCK|QCK ADD|TAB FWD|               
      * |-------+-------+-------|
      * |APP <- |CLR DSK|APP -> |               
      * `-----------------------'               
      */
     
 	[0] = LAYOUT(
-      LCMD(KC_C), SCMD(KC_UP), LCMD(KC_V), 
-      LCMD(KC_W), QUICK_ADD, LCMD(KC_T),
+      TD(TD_CT_CP_MC), SCMD(KC_UP), LCMD(KC_V), 
+      RCS(KC_TAB), QUICK_ADD, LCTL(KC_TAB),
       CMD_TAB_INV, LCMD(KC_MCTL), CMD_TAB
     ),
 
@@ -172,18 +192,19 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
      *
      *
      * ,-----------------------.            
-     * |  COPY |  MOOM | PASTE |                
+     * |  COPY |SNP AST| PASTE |                
      * |-------+-------+-------|
-     * |CLS TAB|QCK ADD|NEW TAB|               
+     * |TAB BCK|QCK ADD|TAB FWD|              
      * |-------+-------+-------|
      * |APP <- |CLR DSK|APP -> |               
      * `-----------------------'               
      */
     
     [1] = LAYOUT(
-      LCTL(KC_C), LGUI(KC_UP), LCTL(KC_V), 
-      LCTL(KC_W), LCTL(KC_SPC), LCTL(KC_T), 
+      TD(TD_CT_CP_PC), LGUI(KC_Z), TD(TD_CLIP), 
+      RCS(KC_TAB), LCTL(KC_SPC), LCTL(KC_TAB), 
       ALT_TAB_INV, LGUI(KC_D), ALT_TAB
     )
 };
+
 
