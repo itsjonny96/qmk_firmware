@@ -68,7 +68,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
         case QUICK_ADD:
             if (record->event.pressed) {
-                SEND_STRING(SS_DOWN(X_LCTL) SS_DOWN(X_LCMD) SS_DOWN(X_A) SS_UP(X_LCTL) SS_UP(X_LCMD) SS_UP(X_A));
+                SEND_STRING(SS_DOWN(X_LCTL) SS_DOWN(X_LCSMD) SS_DOWN(X_A) SS_UP(X_LCTL) SS_UP(X_LCMD) SS_UP(X_A));
             }
             return false;
          case LOCK_SCREEN:

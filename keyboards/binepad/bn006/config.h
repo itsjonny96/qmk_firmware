@@ -10,6 +10,11 @@
 #define WEAR_LEVELING_LOGICAL_SIZE 2048                              // Number of bytes "exposed" to the rest of QMK and denotes the size of the usable EEPROM.
 #define WEAR_LEVELING_BACKING_SIZE (WEAR_LEVELING_LOGICAL_SIZE * 2)  // Number of bytes used by the wear-leveling algorithm for its underlying storage, and needs to be a multiple of the logical size.
 
+#define COMBO_COUNT 9
+
+/* Tap dance parameters */
+#define TAPPING_TERM 175
+#define TAPPING_TERM_PER_KEY
 
 /*
  * RGB Matrix
