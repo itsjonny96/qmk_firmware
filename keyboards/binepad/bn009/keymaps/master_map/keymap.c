@@ -44,6 +44,8 @@ tap_dance_action_t tap_dance_actions[] = {
     [TD_CLIP] = ACTION_TAP_DANCE_DOUBLE(LCTL(KC_V), LGUI(KC_V))
 };
 
+
+
 const uint16_t PROGMEM lock_screen [] = {CMD_TAB_INV, LCMD(KC_MCTL), CMD_TAB, COMBO_END};
 const uint16_t PROGMEM windows_lock_screen [] = {ALT_TAB_INV, LGUI(KC_D), ALT_TAB, COMBO_END};
 const uint16_t PROGMEM switch_layer1 [] = {TD(TD_CT_CP_MC), LCMD(KC_V), CMD_TAB_INV, CMD_TAB, COMBO_END};
