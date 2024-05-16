@@ -1,5 +1,52 @@
 #include QMK_KEYBOARD_H
 
+
+enum custom_keycodes {
+    KC_SUPER_FILL,
+    KC_SUPER_SPACE
+};
+
+#define KC_SPFL KC_SUPER_FILL
+#define KC_SPSC KC_SUPER_SPACE
+
+#define REPEAT_DELAY 250
+
+bool super_fill_key_down = false;
+bool super_space_key_down = false;
+uint32_t repeat_timer = 0;
+
+bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    switch (keycode) {  
+        case KC_SUPER_FILL: 
+            if (record->event.pressed) {
+              if (timer_elapsed32(repeat_timer) > REPEAT_DELAY) {
+                super_fill_key_down = true;
+                repeat_timer = timer_read32();
+                }
+              }
+            else { // Release the key
+                super_fill_key_down = false;
+            }
+            return false;
+            break;
+        case KC_SUPER_SPACE: {
+            if (record->event.pressed) {
+              if (timer_elapsed32(repeat_timer) > REPEAT_DELAY) {
+                super_fill_key_down = true;
+                repeat_timer = timer_read32();
+                }
+              } 
+            else { // Release the key
+                super_fill_key_down = false;
+            }
+            return false;
+            break;
+          }
+        default:
+            return true;  // Process all other keycodes normally
+      }
+}
+
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     /* LAYER 0
@@ -13,7 +60,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
      */
 
     [0] = LAYOUT_ortho_3x3(
-      KC_MPRV, LT(2, KC_MUTE), KC_MNXT,
+      KC_SPSC, LT(2, KC_MUTE), KC_SPFL,
       KC_MSTP, KC_MPLY, KC_MSEL,
       KC_CALC, KC_MAIL, LT(1, KC_MYCM)
       ),
@@ -81,4 +128,17 @@ bool encoder_update_user(uint8_t index, bool clockwise) {
 
   }
     return true;
+}
+
+void matrix_scan_user(void) {
+  if (super_fill_key_down) {
+      SEND_STRING(SS_TAP(X_TAB) SS_TAP(X_TAB) SS_TAP(X_TAB) SS_TAP(X_TAB) SS_DOWN(X_LCTL) SS_DOWN(X_V) SS_UP(X_LCTL) SS_UP(X_V));
+    }
+    else {
+    }
+  if (super_space_key_down) {
+      SEND_STRING(SS_TAP(X_TAB) SS_TAP(X_TAB) SS_TAP(X_TAB) SS_TAP(X_TAB) SS_TAP(X_SPC));
+    } 
+    else {
+    }
 }
