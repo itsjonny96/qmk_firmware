@@ -1,55 +1,129 @@
 #include QMK_KEYBOARD_H
 
+bool is_cmd_tab_active = false; 
+uint16_t cmd_tab_timer = 0;  
 
-enum custom_keycodes {
-    KC_SUPER_FILL,
-    KC_SUPER_SPACE
+enum layer_names {
+  _BASE = 0,
+  _SHAPR = 1,
+  _BAMBU = 2
 };
 
-#define KC_SPFL KC_SUPER_FILL
-#define KC_SPSC KC_SUPER_SPACE
+enum custom_keycodes{
+    LOCK_SCREEN = SAFE_RANGE,
+    CMD_TAB,
+    CMD_TAB_INV
+};
 
-#define REPEAT_DELAY 250
+enum {
+    CT_CP_MC = 0
+};
 
-bool super_fill_key_down = false;
-bool super_space_key_down = false;
-uint32_t repeat_timer = 0;
+void copy_cut_all (tap_dance_state_t *state, void *user_data) {
+    if (state->count == 1) {
+        tap_code16(LCMD(KC_C));
+    } else if (state->count == 2) {
+        tap_code16(LCMD(KC_X));
+    } else if (state->count == 3) {
+        SEND_STRING(SS_DOWN(X_LCMD) SS_TAP(X_A) SS_DOWN(X_C) SS_UP(X_LCMD) SS_UP(X_C));
+    } else {
+        reset_tap_dance (state);
+    }
+}
+
+tap_dance_action_t tap_dance_actions[] = {
+ [CT_CP_MC] = ACTION_TAP_DANCE_FN (copy_cut_all),
+};
+
+const uint16_t PROGMEM lock_screen [] = {CMD_TAB_INV, LCMD(KC_MCTL), CMD_TAB, COMBO_END};
+
+combo_t key_combos[] = {
+  COMBO(lock_screen, LOCK_SCREEN),
+};
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
-    switch (keycode) {  
-        case KC_SUPER_FILL: 
+    switch (keycode) {
+         case LOCK_SCREEN:
             if (record->event.pressed) {
-              if (timer_elapsed32(repeat_timer) > REPEAT_DELAY) {
-                super_fill_key_down = true;
-                repeat_timer = timer_read32();
-                }
-              }
-            else { // Release the key
-                super_fill_key_down = false;
+                SEND_STRING(SS_DOWN(X_LCTL) SS_DOWN(X_LCMD) SS_DOWN(X_Q) SS_UP(X_LCTL) SS_UP(X_LCMD) SS_UP(X_Q));
             }
-            return false;
-            break;
-        case KC_SUPER_SPACE: {
+            return false; /* Skip all further processing of this key */
+        case CMD_TAB:
             if (record->event.pressed) {
-              if (timer_elapsed32(repeat_timer) > REPEAT_DELAY) {
-                super_fill_key_down = true;
-                repeat_timer = timer_read32();
+                if (!is_cmd_tab_active) {
+                    is_cmd_tab_active = true;
+                    register_code(KC_LCMD);
                 }
-              } 
-            else { // Release the key
-                super_fill_key_down = false;
-            }
-            return false;
-            break;
-          }
-        default:
-            return true;  // Process all other keycodes normally
-      }
+                cmd_tab_timer = timer_read();
+                unregister_code(KC_LSFT);
+                register_code(KC_TAB);
+                } else {
+                unregister_code(KC_TAB);
+                }
+                break;
+        case CMD_TAB_INV:
+            if (record->event.pressed) {
+                if (!is_cmd_tab_active) {
+                    is_cmd_tab_active = true;
+                    register_code(KC_LCMD);
+                }
+                cmd_tab_timer = timer_read();
+                register_code(KC_LSFT);
+                register_code(KC_TAB);
+                } else {
+                unregister_code(KC_TAB);
+                }
+                break;
+    }
+    return true;
+}
+
+void matrix_scan_user(void) { // The very important timer.
+  if (is_cmd_tab_active) {
+    if (timer_elapsed(cmd_tab_timer) > 620) {
+      unregister_code(KC_LCMD);
+      unregister_code(KC_LSFT);
+      is_cmd_tab_active = false;
+    }
+  }
+}
+
+layer_state_t layer_state_set_user(layer_state_t state) {
+    switch (get_highest_layer(state)) {
+    case _SHAPR:
+        rgblight_sethsv_noeeprom(HSV_SHAPR);
+        rgblight_mode_noeeprom(RGBLIGHT_MODE_TWINKLE + 2);
+        break;
+    case _BAMBU:
+        rgblight_sethsv_noeeprom(HSV_BAMBU);
+        rgblight_mode_noeeprom(RGBLIGHT_MODE_KNIGHT);
+        break;
+    default: //  for any other layers, or the default layer
+        rgblight_sethsv_noeeprom(HSV_LIME);
+        rgblight_mode_noeeprom(RGBLIGHT_MODE_BREATHING);
+        break;
+    }
+  return state;
 }
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     /* LAYER 0
+     * ,-----------------------.            
+     * |  COPY |  MOOM | PASTE |                
+     * |-------+-------+-------|
+     * |CLS TAB|SCRNSHT|NEW TAB|               
+     * |-------+-------+-------|
+     * |APP <- |  MCTL |APP -> |               
+     * `-----------------------' 
+     */
+
+    [_BASE] = LAYOUT_ortho_3x3(
+      TD(CT_CP_MC), TO(_SHAPR), LCMD(KC_V), 
+      LCMD(KC_W), KC_MPLY, LCMD(KC_T),
+      CMD_TAB_INV, SCMD(KC_4), CMD_TAB
+    ),
+    /* LAYER 1
      * ,-----------------------.
      * |   <<  |  MUTE |  >>   |  ENCODER - PRESS (MUTE) / KNOB (VOLUME CONTROL)
      * |-------+-------+-------|
@@ -59,46 +133,26 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
      * `-----------------------'
      */
 
-    [0] = LAYOUT_ortho_3x3(
-      KC_SPSC, LT(2, KC_MUTE), KC_SPFL,
-      KC_MSTP, KC_MPLY, KC_MSEL,
-      KC_CALC, KC_MAIL, LT(1, KC_MYCM)
-      ),
-
-
-    /* LAYER 1
+    [_SHAPR] = LAYOUT_ortho_3x3(
+      LCMD(KC_1), TO(_BAMBU), LCMD(KC_4), 
+      SCMD(KC_Z), LCMD(KC_A), LCMD(KC_Z),
+      KC_ESC, KC_SPC, KC_ENT
+        ),
+    /* LAYER 2
      * ,-----------------------.
-     * | MODE+ |RGB TOG| MODE- |  ENCODER - PRESS (NA) / KNOB (Hue Control)
+     * |   <<  |  MUTE |  >>   |  ENCODER - PRESS (MUTE) / KNOB (VOLUME CONTROL)
      * |-------+-------+-------|
-     * |  SPD- |  SPD+ |Bright |
+     * |  STOP |  PLAY | MEDIA |
      * |-------+-------+-------|
-     * |  SAT+ |  SAT- |       |
+     * | CALC  | MAIL  | PC/FN |
      * `-----------------------'
      */
 
-    [1] = LAYOUT_ortho_3x3(
-      RGB_MOD, RGB_TOG, RGB_RMOD,
-      RGB_SPI, RGB_SPD, RGB_VAI,
-      RGB_SAI, RGB_SAD, KC_TRNS
-      ),
-
-
-    /* LAYER 2 (ENCODER)
-     * ,-----------------------.
-     * |       |       |       |  ENCODER - PRESS (NA) / KNOB (Arrow Left/Right)
-     * |-------+-------+-------|
-     * |       |       |       |
-     * |-------+-------+-------|
-     * |       |       |       |
-     * `-----------------------'
-     */
-
-    [2] = LAYOUT_ortho_3x3(
-      KC_TRNS, KC_TRNS, KC_TRNS,
+    [_BAMBU] = LAYOUT_ortho_3x3(
+      KC_TRNS, TO(_BASE), KC_TRNS, 
       KC_TRNS, KC_TRNS, KC_TRNS,
       KC_TRNS, KC_TRNS, KC_TRNS
-      )
-
+    )
 };
 
 bool encoder_update_user(uint8_t index, bool clockwise) {
@@ -106,39 +160,26 @@ bool encoder_update_user(uint8_t index, bool clockwise) {
   switch (get_highest_layer(layer_state)) {
       case 1:
           if (clockwise) {
-              rgblight_increase_hue();
+              tap_code(KC_WH_U);
           } else {
-              rgblight_decrease_hue();
+              tap_code(KC_WH_D);
           }
           break;
       case 2:
-          if (clockwise) {
+         if (clockwise) {
               tap_code(KC_RGHT);
           } else {
               tap_code(KC_LEFT);
-          }
+          }        
           break;
       default:
           if (clockwise) {
-              tap_code(KC_VOLU);
+              tap_code16(C(KC_TAB));
           } else {
-              tap_code(KC_VOLD);
+              tap_code16(RCS(KC_TAB));
           }
           break;
 
   }
     return true;
-}
-
-void matrix_scan_user(void) {
-  if (super_fill_key_down) {
-      SEND_STRING(SS_TAP(X_TAB) SS_TAP(X_TAB) SS_TAP(X_TAB) SS_TAP(X_TAB) SS_DOWN(X_LCTL) SS_DOWN(X_V) SS_UP(X_LCTL) SS_UP(X_V));
-    }
-    else {
-    }
-  if (super_space_key_down) {
-      SEND_STRING(SS_TAP(X_TAB) SS_TAP(X_TAB) SS_TAP(X_TAB) SS_TAP(X_TAB) SS_TAP(X_SPC));
-    } 
-    else {
-    }
 }

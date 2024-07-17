@@ -69,6 +69,9 @@
 #define HSV_TURQUOISE   123,  90, 112
 #define HSV_WHITE         0,   0, 255
 #define HSV_YELLOW       43, 255, 255
+#define HSV_LIME         50, 255, 255
+#define HSV_SHAPR       153, 255, 255
+#define HSV_BAMBU        78, 255, 255
 #define HSV_OFF         HSV_BLACK
 
 // clang-format on
