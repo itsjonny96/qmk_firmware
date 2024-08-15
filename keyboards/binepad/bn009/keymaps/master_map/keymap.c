@@ -163,14 +163,14 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
 void matrix_scan_user(void) { // The very important timer.
   if (is_cmd_tab_active) {
-    if (timer_elapsed(cmd_tab_timer) > 800) {
+    if (timer_elapsed(cmd_tab_timer) > 620) {
       unregister_code(KC_LCMD);
       unregister_code(KC_LSFT);
       is_cmd_tab_active = false;
     }
   }
   if (is_alt_tab_active) {
-    if (timer_elapsed(alt_tab_timer) > 800) {
+    if (timer_elapsed(alt_tab_timer) > 620) {
       unregister_code(KC_LALT);
       unregister_code(KC_LSFT);
       is_alt_tab_active = false;
