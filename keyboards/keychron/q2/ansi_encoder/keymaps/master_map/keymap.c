@@ -33,13 +33,72 @@ enum layers{
 
 const uint16_t PROGMEM grave_ctrl [] = {MO(_FN1), MO(_FN3), COMBO_END};
 const uint16_t PROGMEM screen_lock_mac [] = {KC_Z, KC_X, KC_C, COMBO_END};
+const uint16_t PROGMEM clear_eeprom [] = {KC_F, KC_G, KC_H, KC_J, COMBO_END};
+
 
 combo_t key_combos[] = {
   COMBO(screen_lock_mac, KC_LOCK_SCREEN), 
   COMBO(grave_ctrl, KC_LCTL),     // Pressing these two keys at the same time will activate a grave control function while maintaining individual function keys
+  COMBO(clear_eeprom, EE_CLR),
 };
 
+// KEY OVERRIDES
 
+const key_override_t delete_key_override = ko_make_basic(MOD_MASK_SHIFT, KC_BSPC, KC_DEL);
+const key_override_t encoder_select_right_override = ko_make_basic(MOD_MASK_SHIFT, RCS(KC_TAB), RSFT(KC_LEFT));
+const key_override_t encoder_select_left_override = ko_make_basic(MOD_MASK_SHIFT, C(KC_TAB), RSFT(KC_RGHT));
+const key_override_t encoder_app_switcher_ccw = {.trigger_mods     = MOD_MASK_GUI,
+                                          .layers                 = ~0,
+                                          .suppressed_mods        = KC_NO,
+                                          .options                = ko_options_default,
+                                          .negative_mod_mask      = (uint8_t) ~(MOD_MASK_GUI),
+                                          .custom_action          = NULL,
+                                          .context                = NULL,
+                                          .trigger                = RCS(KC_TAB),
+                                          .replacement            = S(KC_TAB),
+                                          .enabled                = NULL};                                              
+const key_override_t encoder_app_switcher_cw = {.trigger_mods    = MOD_MASK_GUI,  
+                                          .layers                 = ~0, 
+                                          .suppressed_mods        = KC_NO,            
+                                          .options                = ko_options_default,
+                                          .negative_mod_mask      = (uint8_t) ~(MOD_MASK_GUI),
+                                          .custom_action          = NULL,
+                                          .context                = NULL,
+                                          .trigger                = C(KC_TAB), 
+                                          .replacement            = KC_TAB,
+                                          .enabled                = NULL}; 
+const key_override_t encoder_scroll_up = {.trigger_mods           = MOD_MASK_ALT,
+                                          .layers                 = ~0,
+                                          .suppressed_mods        = MOD_MASK_ALT,
+                                          .options                = ko_options_default,
+                                          .negative_mod_mask      = (uint8_t) ~(MOD_MASK_ALT),
+                                          .custom_action          = NULL,
+                                          .context                = NULL,
+                                          .trigger                = RCS(KC_TAB),
+                                          .replacement            = KC_WH_U,
+                                          .enabled                = NULL};
+const key_override_t encoder_scroll_down = {.trigger_mods         = MOD_MASK_ALT,  
+                                          .layers                 = ~0,
+                                          .suppressed_mods        = MOD_MASK_ALT,            
+                                          .options                = ko_options_default,
+                                          .negative_mod_mask      = (uint8_t) ~(MOD_MASK_ALT),
+                                          .custom_action          = NULL,
+                                          .context                = NULL,
+                                          .trigger                = C(KC_TAB), 
+                                          .replacement            = KC_WH_D,
+                                          .enabled                = NULL};               
+
+// This globally defines all key overrides to be used
+const key_override_t **key_overrides = (const key_override_t *[]){
+    &delete_key_override,
+    &encoder_select_right_override,
+    &encoder_select_left_override,
+    &encoder_app_switcher_cw,
+    &encoder_app_switcher_ccw,
+    &encoder_scroll_up,
+    &encoder_scroll_down,
+    NULL // Null terminate the array of overrides!
+};
 
 //LIGHTING
 
@@ -51,7 +110,7 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
             }
         }
     }
-    if (get_highest_layer(layer_state) > 0) {
+    if (get_highest_layer(layer_state) == 2) {
         uint8_t layer = get_highest_layer(layer_state);
 
         for (uint8_t row = 0; row < MATRIX_ROWS; ++row) {
@@ -61,6 +120,20 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
                 if (index >= led_min && index < led_max && index != NO_LED &&
                 keymap_key_to_keycode(layer, (keypos_t){col,row}) > KC_TRNS) {
                     rgb_matrix_set_color(index, RGB_BLUE);
+                }
+            }
+        }
+    }
+    if (get_highest_layer(layer_state) == 4) {
+        uint8_t layer = get_highest_layer(layer_state);
+
+        for (uint8_t row = 0; row < MATRIX_ROWS; ++row) { 
+            for (uint8_t col = 0; col < MATRIX_COLS; ++col) {
+                uint8_t index = g_led_config.matrix_co[row][col];
+
+                if (index >= led_min && index < led_max && index != NO_LED &&
+                keymap_key_to_keycode(layer, (keypos_t){col,row}) > KC_TRNS) {
+                    rgb_matrix_set_color(index, RGB_GREEN);
                 }
             }
         }
@@ -76,7 +149,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_TAB,   KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,    KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,    KC_LBRC,  KC_RBRC,  KC_BSLS,          KC_HOME,
         KC_CAPS,  KC_A,    KC_S,    KC_D,    KC_F,    KC_G,    KC_H,    KC_J,    KC_K,    KC_L,    KC_SCLN, KC_QUOT,            KC_ENT,           KC_END,
         KC_LSFT,           KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,    KC_N,    KC_M,    KC_COMM, KC_DOT,  KC_SLSH,            KC_RSFT, KC_UP,
-        KC_LCTL,  KC_LOPT, KC_LCMD,                            KC_SPC,                             KC_RCMD, MO(_FN1), MO(_FN3), KC_LEFT, KC_DOWN, KC_RGHT),
+        KC_LCTL,  KC_LOPT, KC_LCMD,                            KC_SPC,                             MO(_FN1), MO(_FN3), KC_RCTL, KC_LEFT, KC_DOWN, KC_RGHT),
 
     [WIN_BASE] = LAYOUT_ansi_67(
         KC_ESC,  KC_1,    KC_2,    KC_3,    KC_4,    KC_5,    KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    KC_MINS,  KC_EQL,    KC_BSPC,          KC_MUTE,
@@ -86,7 +159,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_LCTL, KC_LGUI, KC_LALT,                            KC_SPC,                             KC_RALT, MO(_FN2), MO(_FN3),  KC_LEFT, KC_DOWN, KC_RGHT),
 
     [_FN1] = LAYOUT_ansi_67(
-        KC_GRV,  _______, _______, KC_MCTL, KC_LPAD, _______, _______, _______, _______, KC_MPRV, KC_MNXT, KC_VOLD,  KC_VOLU,    KC_DEL,          _______,
+        KC_GRV,  KC_BRID, KC_BRIU, KC_MCTL, KC_LPAD, _______, _______, _______, _______, KC_MPRV, KC_MNXT, KC_VOLD,  KC_VOLU,    KC_DEL,          _______,
         _______, _______, KC_UP,   _______, _______, _______, _______, _______, _______, _______, KC_MPLY, _______,  _______,   _______,          KC_PAGE_UP,
         _______, KC_LEFT, KC_DOWN, KC_RGHT, _______, _______, _______, _______, _______, _______, _______, _______,             KC_PGUP,          KC_PAGE_DOWN,
         _______,         RGB_TOG, RGB_MOD, RGB_RMOD, RGB_HUI, RGB_HUD, RGB_SAI, RGB_SAD, RGB_VAI, RGB_VAD, _______,             KC_PGDN, _______,
@@ -109,21 +182,13 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
 #if defined(ENCODER_MAP_ENABLE)
 const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
-    [MAC_BASE] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU) },
+    [MAC_BASE] = { ENCODER_CCW_CW(RCS(KC_TAB), C(KC_TAB)) },
     [WIN_BASE] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU) },
-    [_FN1]     = { ENCODER_CCW_CW(RGB_VAD, RGB_VAI) },
-    [_FN2]     = { ENCODER_CCW_CW(RGB_VAD, RGB_VAI) },
-    [_FN3]     = { ENCODER_CCW_CW(RCS(KC_TAB), C(KC_TAB)) },
+    [_FN1]     = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU) },
+    [_FN2]     = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU) },
+    [_FN3]     = { ENCODER_CCW_CW(KC_WH_U, KC_WH_D) },
 };
 #endif
-
-// bool process_record_user(uint16_t keycode, keyrecord_t *record) {
-//     if (!process_record_keychron(keycode, record)) {
-//         return false;
-//     }
-
-//     return true;
-// }
 
 bool super_fill_key_down = false;
 
