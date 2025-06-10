@@ -44,12 +44,13 @@ combo_t key_combos[] = {
 // KEY OVERRIDES
 
 const key_override_t delete_key_override = ko_make_basic(MOD_MASK_SHIFT, KC_BSPC, KC_DEL);
+const key_override_t right_click_space = ko_make_basic(MOD_MASK_SHIFT, KC_SPC, KC_BTN2);
 const key_override_t encoder_select_right_override = ko_make_basic(MOD_MASK_SHIFT, RCS(KC_TAB), RSFT(KC_LEFT));
 const key_override_t encoder_select_left_override = ko_make_basic(MOD_MASK_SHIFT, C(KC_TAB), RSFT(KC_RGHT));
 const key_override_t encoder_app_switcher_ccw = {.trigger_mods     = MOD_MASK_GUI,
                                           .layers                 = ~0,
                                           .suppressed_mods        = KC_NO,
-                                          .options                = ko_options_default,
+                                          .options                = ko_options_default, 
                                           .negative_mod_mask      = (uint8_t) ~(MOD_MASK_GUI),
                                           .custom_action          = NULL,
                                           .context                = NULL,
@@ -90,6 +91,7 @@ const key_override_t encoder_scroll_down = {.trigger_mods         = MOD_MASK_ALT
 // This globally defines all key overrides to be used
 const key_override_t **key_overrides = (const key_override_t *[]){
     &delete_key_override,
+    &right_click_space,
     &encoder_select_right_override,
     &encoder_select_left_override,
     &encoder_app_switcher_cw,
@@ -179,8 +181,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [_FN3] = LAYOUT_ansi_67(
         KC_GRV,  KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,   KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_F11,   KC_F12,    _______,          _______,
-        RGB_TOG, RGB_MOD, RGB_VAI, RGB_HUI, RGB_SAI, RGB_SPI, _______, _______, _______, _______, _______, _______,  _______,   _______,          KC_HOME,
-        _______, KC_WH_L, RGB_VAD, KC_WH_R, RGB_SAD, RGB_SPD, _______, _______, KC_DATH, _______, _______, _______,             KC_HOME,           KC_END,
+        RGB_TOG, RGB_MOD, KC_WH_U, RGB_HUI, RGB_SAI, RGB_SPI, _______, _______, _______, _______, _______, _______,  _______,   _______,          KC_HOME,
+        _______, KC_WH_L, KC_WH_D, KC_WH_R, RGB_SAD, RGB_SPD, _______, _______, KC_DATH, _______, _______, _______,             KC_HOME,           KC_END,
         _______,          _______, _______, KC_DCVC, KC_SPFL, _______, _______, _______, _______, _______, _______,             KC_END,  LCMD(KC_UP),
         _______, _______, _______,                            _______,                            _______, _______,  _______,   _______, LCMD(KC_DOWN), _______)
 };
