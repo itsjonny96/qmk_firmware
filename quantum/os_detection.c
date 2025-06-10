@@ -41,7 +41,7 @@ struct setups_data_t {
 
 struct setups_data_t setups_data = {
     .count       = 0,
-    .cnt_02      = 0,
+    .cnt_02      = 0,   
     .cnt_04      = 0,
     .cnt_ff      = 0,
     .detected_os = OS_UNSURE,

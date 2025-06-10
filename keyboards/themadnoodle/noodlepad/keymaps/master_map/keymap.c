@@ -160,26 +160,25 @@ bool encoder_update_user(uint8_t index, bool clockwise) {
   switch (get_highest_layer(layer_state)) {
       case 1:
           if (clockwise) {
-              tap_code(KC_WH_U);
+              tap_code16(C(KC_WH_D));
           } else {
-              tap_code(KC_WH_D);
+              tap_code16(C(KC_WH_U));
           }
           break;
       case 2:
          if (clockwise) {
-              tap_code(KC_RGHT);
+              tap_code(KC_WH_D);
           } else {
-              tap_code(KC_LEFT);
-          }        
+              tap_code(KC_WH_U);
+          }
           break;
       default:
           if (clockwise) {
-              tap_code16(C(KC_TAB));
+              tap_code(KC_WH_D);
           } else {
-              tap_code16(RCS(KC_TAB));
+              tap_code(KC_WH_U);
           }
           break;
-
   }
     return true;
 }
