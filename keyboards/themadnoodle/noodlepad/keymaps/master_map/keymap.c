@@ -1,7 +1,7 @@
 #include QMK_KEYBOARD_H
 
-bool is_cmd_tab_active = false; 
-uint16_t cmd_tab_timer = 0;  
+bool is_ctl_zoom_active = false; 
+uint16_t ctl_zoom_timer = 0;  
 
 enum layer_names {
   _BASE = 0,
@@ -11,13 +11,18 @@ enum layer_names {
 
 enum custom_keycodes{
     LOCK_SCREEN = SAFE_RANGE,
-    CMD_TAB,
-    CMD_TAB_INV
+    CTL_ZOOMCW,
+    CTL_ZOOMCCW
 };
 
 enum {
     CT_CP_MC = 0
 };
+
+
+#define CTL_ZOOM_UP KC_WH_U
+#define CTL_ZOOM_DN KC_WH_D
+
 
 void copy_cut_all (tap_dance_state_t *state, void *user_data) {
     if (state->count == 1) {
@@ -35,11 +40,13 @@ tap_dance_action_t tap_dance_actions[] = {
  [CT_CP_MC] = ACTION_TAP_DANCE_FN (copy_cut_all),
 };
 
-const uint16_t PROGMEM lock_screen [] = {CMD_TAB_INV, LCMD(KC_MCTL), CMD_TAB, COMBO_END};
+const uint16_t PROGMEM lock_screen [] = {KC_TRNS, LCMD(KC_MCTL), KC_TRNS, COMBO_END};
 
 combo_t key_combos[] = {
   COMBO(lock_screen, LOCK_SCREEN),
 };
+
+// MACROS
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
@@ -48,45 +55,46 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 SEND_STRING(SS_DOWN(X_LCTL) SS_DOWN(X_LCMD) SS_DOWN(X_Q) SS_UP(X_LCTL) SS_UP(X_LCMD) SS_UP(X_Q));
             }
             return false; /* Skip all further processing of this key */
-        case CMD_TAB:
+        case CTL_ZOOMCW:
             if (record->event.pressed) {
-                if (!is_cmd_tab_active) {
-                    is_cmd_tab_active = true;
-                    register_code(KC_LCMD);
+                if (!is_ctl_zoom_active) {
+                    is_ctl_zoom_active = true;
+                    register_code(KC_LCTL);
                 }
-                cmd_tab_timer = timer_read();
-                unregister_code(KC_LSFT);
-                register_code(KC_TAB);
+                ctl_zoom_timer = timer_read();
+                register_code16(CTL_ZOOM_DN);
                 } else {
-                unregister_code(KC_TAB);
+                unregister_code16(CTL_ZOOM_DN);
                 }
                 break;
-        case CMD_TAB_INV:
+        case CTL_ZOOMCCW:
             if (record->event.pressed) {
-                if (!is_cmd_tab_active) {
-                    is_cmd_tab_active = true;
+                if (!is_ctl_zoom_active) {
+                    is_ctl_zoom_active = true;
                     register_code(KC_LCMD);
                 }
-                cmd_tab_timer = timer_read();
-                register_code(KC_LSFT);
-                register_code(KC_TAB);
+                ctl_zoom_timer = timer_read();
+                register_code16(CTL_ZOOM_UP);
                 } else {
-                unregister_code(KC_TAB);
+                unregister_code16(CTL_ZOOM_UP);
                 }
                 break;
     }
     return true;
 }
 
+// MACRO TIMER
+
 void matrix_scan_user(void) { // The very important timer.
-  if (is_cmd_tab_active) {
-    if (timer_elapsed(cmd_tab_timer) > 620) {
-      unregister_code(KC_LCMD);
-      unregister_code(KC_LSFT);
-      is_cmd_tab_active = false;
+  if (is_ctl_zoom_active) {
+    if (timer_elapsed(ctl_zoom_timer) > 620) {
+      unregister_code(KC_LCTL);
+      is_ctl_zoom_active = false;
     }
   }
 }
+
+// LAYER LIGHTING
 
 layer_state_t layer_state_set_user(layer_state_t state) {
     switch (get_highest_layer(state)) {
@@ -121,7 +129,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_BASE] = LAYOUT_ortho_3x3(
       TD(CT_CP_MC), TO(_SHAPR), LCMD(KC_V), 
       LCMD(KC_W), KC_MPLY, LCMD(KC_T),
-      CMD_TAB_INV, SCMD(KC_4), CMD_TAB
+      KC_TRNS, SCMD(KC_4), KC_TRNS
     ),
     /* LAYER 1
      * ,-----------------------.
@@ -174,9 +182,9 @@ bool encoder_update_user(uint8_t index, bool clockwise) {
           break;
       default:
           if (clockwise) {
-              tap_code(KC_WH_D);
+              tap_code16(CTL_ZOOMCW);
           } else {
-              tap_code(KC_WH_U);
+              tap_code16(CTL_ZOOMCCW);
           }
           break;
   }

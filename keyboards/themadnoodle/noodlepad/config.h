@@ -47,8 +47,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 /* Mouse Key Scroll Settings */
 #define MK_KINETIC_SPEED
-#define MOUSEKEY_DELAY	5	
-#define MOUSEKEY_INTERVAL	10	
+#define MOUSEKEY_DELAY	50
+#define MOUSEKEY_INTERVAL	10
 #define MOUSEKEY_MOVE_DELTA	16	 
 #define MOUSEKEY_INITIAL_SPEED	100	
 #define MOUSEKEY_BASE_SPEED	5000	
@@ -58,3 +58,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #define MOUSEKEY_WHEEL_BASE_MOVEMENTS	32	
 #define MOUSEKEY_WHEEL_ACCELERATED_MOVEMENTS	48
 #define MOUSEKEY_WHEEL_DECELERATED_MOVEMENTS	8
+
+/* Encoder Tuning */
+#define ENCODER_MAP_KEY_DELAY 20
+#define ENCODER_RESOLUTION 2
