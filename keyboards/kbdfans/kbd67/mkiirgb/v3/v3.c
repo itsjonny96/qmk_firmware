@@ -95,7 +95,7 @@ const is31fl3741_led_t PROGMEM g_is31fl3741_leds[IS31FL3741_LED_COUNT] = {
 };
 
 #define __ NO_LED
-#define CAPS_LOCK_LED_INDEX 30
+// #define CAPS_LOCK_LED_INDEX 30
 
 led_config_t g_led_config = { {
     // Key Matrix to LED Index
