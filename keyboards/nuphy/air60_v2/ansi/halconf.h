@@ -1,5 +1,4 @@
-/*
-Copyright 2023 @ Nuphy <https://nuphy.com/>
+/* Copyright 2024 Gondolindrim <gondolindrim@acheronproject.com>
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -17,12 +16,9 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #pragma once
 
-#include_next <halconf.h>
-
-#undef HAL_USE_SERIAL
-#define HAL_USE_SERIAL TRUE
-
-#undef HAL_USE_I2C
-#define HAL_USE_I2C TRUE
-
-
+#define WS2812_PWM_COMPLEMENTARY_OUTPUT
+#define WS2812_PWM_DRIVER PWMD1
+#define WS2812_PWM_CHANNEL 3
+#define WS2812_PWM_PAL_MODE 1
+#define WS2812_DMA_STREAM STM32_DMA2_STREAM5
+#define WS2812_DMA_CHANNEL 6

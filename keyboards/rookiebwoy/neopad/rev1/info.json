@@ -1,12 +1,21 @@
 {
     "keyboard_name": "neopad",
-    "manufacturer": "rookiebwoy",
-    "url": "https://github.com/rookiebwoy/neopad)",
-    "maintainer": "rookiebwoy",
+    "manufacturer": "ivndbt",
+    "url": "https://github.com/ivndbt/neopad)",
+    "maintainer": "ivndbt",
     "usb": {
-        "vid": "0xFEED",
-        "pid": "0x0913",
+        "vid": "0x6961",
+        "pid": "0x3031",
         "device_version": "0.1.0"
+    },
+    "features": {
+        "bootmagic": true,
+        "console": true,
+        "encoder": true,
+        "extrakey": true,
+        "key_lock": true,
+        "mousekey": true,
+        "nkro": false
     },
     "matrix_pins": {
         "cols": ["B3", "B2", "B6"],
@@ -19,8 +28,7 @@
             {"pin_a": "D4", "pin_b": "C6"}
         ]
     },
-    "processor": "atmega32u4",
-    "bootloader": "caterina",
+    "development_board": "promicro",
     "tapping": {
         "toggle": 2
     },

@@ -1,4 +1,4 @@
-/* Copyright 2019 Kumao Kobo <kumaokobo@gmail.com>
+/* Copyright 2020 MelGeek <melgeek001365@gmail.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -16,9 +16,6 @@
 
 #pragma once
 
+#define IS31FL3741_I2C_ADDRESS_1 IS31FL3741_I2C_ADDRESS_GND
 
-/* Select hand configuration */
-#define MASTER_LEFT
-// #define MASTER_RIGHT
-// #define EE_HANDS
-
+#define DRIVER_INDICATOR_LED_TOTAL 6

@@ -3,8 +3,7 @@
   "keyboard_name": "BN009",
   "maintainer": "binepad",
   "features": {
-      "command": false,
-      "console": false,
+      "bootmagic": true,
       "extrakey": true,
       "mousekey": true,
       "nkro": false,

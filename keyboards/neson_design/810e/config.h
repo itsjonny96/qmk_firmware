@@ -1,5 +1,4 @@
-/**
- * Copyright 2024 astro
+/* Copyright 2024 leep-frog
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -17,5 +16,4 @@
 
 #pragma once
 
-#define BOARD_OTG_NOVBUSSENS 1
-#define STM32_HSECLK 16000000U
+#include "test_common.h"

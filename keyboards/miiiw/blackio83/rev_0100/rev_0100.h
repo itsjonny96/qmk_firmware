@@ -1,4 +1,4 @@
-/* Copyright 2020 The Mad Noodle (Jesse Leventhal)
+/* Copyright 2024 Yiancar-Designs
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -14,18 +14,17 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #pragma once
 
-#include "quantum.h"
+/* RGB options */
 
-#define LAYOUT_ortho_3x3( \
-      k00, k01, k02, \
-      k10, k11, k12, \
-      k20, k21, k22  \
-) \
-{ \
-    { k00, k01, k02 }, \
-    { k10, k11, k12 }, \
-    { k20, k21, k22 } \
-} 
+#define XXX KC_NO
+
+enum custom_keycodes {
+    DEV_BT1 = QK_KB,
+    DEV_BT2,
+    DEV_BT3,
+    DEV_RF24,
+    ALT_TAB,
+    RGB_RST,
+};

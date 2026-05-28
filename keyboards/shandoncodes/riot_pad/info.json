@@ -6,10 +6,9 @@
     "diode_direction": "COL2ROW",
     "features": {
         "bootmagic": true,
-        "command": false,
-        "console": false,
         "nkro": true,
-        "rgblight": true
+        "rgblight": true,
+        "extrakey": true
     },
     "matrix_pins": {
         "cols": ["B14", "A8", "A9"],
@@ -31,7 +30,6 @@
         },
         "led_count": 12
     },
-    "url": "",
     "usb": {
         "device_version": "1.0.0",
         "pid": "0x1000",

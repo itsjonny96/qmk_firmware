@@ -1,12 +1,23 @@
 {
     "keyboard_name": "Flygone60 Rev3",
     "manufacturer": "ShandonCodes",
-    "url": "https://qmk.fm/keyboards/",
     "maintainer": "ShandonCodes",
     "usb": {
         "vid": "0x7877",
         "pid": "0x0001",
         "device_version": "0.0.3"
+    },
+    "features": {
+        "bootmagic": true,
+        "extrakey": true,
+        "mousekey": true,
+        "nkro": false
+    },
+    "qmk": {
+        "locking": {
+            "enabled": true,
+            "resync": true
+        }
     },
     "matrix_pins": {
         "cols": ["F0", "E6", "B1", "B2", "B3", "B0", "D4", "D6", "D7", "B4", "B5", "B6", "C6", "C7"],

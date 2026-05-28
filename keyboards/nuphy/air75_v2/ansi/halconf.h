@@ -1,5 +1,4 @@
-/*
-Copyright 2023 @ Nuphy <https://nuphy.com/>
+/* Copyright 2025 Gondolindrim
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -17,7 +16,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #pragma once
 
-#include_next <halconf.h>
-
-#undef HAL_USE_SERIAL
-#define HAL_USE_SERIAL TRUE
+#define BACKLIGHT_PWM_DRIVER    PWMD3
+#define BACKLIGHT_PWM_CHANNEL   4
+#define BACKLIGHT_PWM_PAL_MOPDE 2

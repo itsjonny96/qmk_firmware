@@ -19,6 +19,7 @@
 #ifndef MASTER_RIGHT
 //  SPLIT_HAND_MATRIX_GRID was initially designed to use with left hand side diode D35 mounted and not pressing K7 on the right hand side during boot. However when a USB cable is reconnected immediately, it fails. Decided to use "MASTER_RIGHT" to make it more reliable.
 #   define SPLIT_HAND_MATRIX_GRID B5, D0
+#   define SPLIT_HAND_MATRIX_GRID_LOW_IS_LEFT
 #endif
 
 #define SPLIT_USB_DETECT
@@ -74,30 +75,27 @@
 //  RAINDROPS don't match well with layer LED indicator (oc) using rgb_matrix_set_color().
 // #define ENABLE_RGB_MATRIX_RAINDROPS
 // #define ENABLE_RGB_MATRIX_JELLYBEAN_RAINDROPS
-//  Recommended not to use these.
-#       ifndef VIA_ENABLE
-#           define ENABLE_RGB_MATRIX_GRADIENT_LEFT_RIGHT
-#           define ENABLE_RGB_MATRIX_BAND_VAL
-#           define ENABLE_RGB_MATRIX_BAND_PINWHEEL_VAL
-#           define ENABLE_RGB_MATRIX_BAND_SPIRAL_VAL
-#           define ENABLE_RGB_MATRIX_CYCLE_ALL
-#           define ENABLE_RGB_MATRIX_CYCLE_UP_DOWN
-#           define ENABLE_RGB_MATRIX_RAINBOW_MOVING_CHEVRON
-#           define ENABLE_RGB_MATRIX_CYCLE_OUT_IN
-#           define ENABLE_RGB_MATRIX_CYCLE_OUT_IN_DUAL
-#           define ENABLE_RGB_MATRIX_CYCLE_PINWHEEL
-#           define ENABLE_RGB_MATRIX_CYCLE_SPIRAL
-#           define ENABLE_RGB_MATRIX_DUAL_BEACON
-#           define ENABLE_RGB_MATRIX_RAINBOW_BEACON
-#           define ENABLE_RGB_MATRIX_HUE_BREATHING
-#           define ENABLE_RGB_MATRIX_HUE_PENDULUM
-#           define ENABLE_RGB_MATRIX_HUE_WAVE
-#           define ENABLE_RGB_MATRIX_SOLID_REACTIVE_MULTIWIDE
-#           define ENABLE_RGB_MATRIX_SOLID_REACTIVE_MULTINEXUS
-#           define ENABLE_RGB_MATRIX_MULTISPLASH
-#           define ENABLE_RGB_MATRIX_SOLID_MULTISPLASH
-#           define ENABLE_RGB_MATRIX_SOLID_REACTIVE_CROSS
-#       endif
+#       define ENABLE_RGB_MATRIX_GRADIENT_LEFT_RIGHT
+#       define ENABLE_RGB_MATRIX_BAND_VAL
+#       define ENABLE_RGB_MATRIX_BAND_PINWHEEL_VAL
+#       define ENABLE_RGB_MATRIX_BAND_SPIRAL_VAL
+#       define ENABLE_RGB_MATRIX_CYCLE_ALL
+#       define ENABLE_RGB_MATRIX_CYCLE_UP_DOWN
+#       define ENABLE_RGB_MATRIX_RAINBOW_MOVING_CHEVRON
+#       define ENABLE_RGB_MATRIX_CYCLE_OUT_IN
+#       define ENABLE_RGB_MATRIX_CYCLE_OUT_IN_DUAL
+#       define ENABLE_RGB_MATRIX_CYCLE_PINWHEEL
+#       define ENABLE_RGB_MATRIX_CYCLE_SPIRAL
+#       define ENABLE_RGB_MATRIX_DUAL_BEACON
+#       define ENABLE_RGB_MATRIX_RAINBOW_BEACON
+#       define ENABLE_RGB_MATRIX_HUE_BREATHING
+#       define ENABLE_RGB_MATRIX_HUE_PENDULUM
+#       define ENABLE_RGB_MATRIX_HUE_WAVE
+#       define ENABLE_RGB_MATRIX_SOLID_REACTIVE_MULTIWIDE
+#       define ENABLE_RGB_MATRIX_SOLID_REACTIVE_MULTINEXUS
+#       define ENABLE_RGB_MATRIX_MULTISPLASH
+#       define ENABLE_RGB_MATRIX_SOLID_MULTISPLASH
+#       define ENABLE_RGB_MATRIX_SOLID_REACTIVE_CROSS
 #   endif  // CONSOLE_ENABLE
 #endif  // RGB_MATRIX_ENABLE
 
