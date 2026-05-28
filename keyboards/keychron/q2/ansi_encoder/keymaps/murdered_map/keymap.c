@@ -45,59 +45,106 @@ combo_t key_combos[] = {
 
 const key_override_t delete_key_override = ko_make_basic(MOD_MASK_SHIFT, KC_BSPC, KC_DEL);
 const key_override_t right_click_space = ko_make_basic(MOD_MASK_SHIFT, KC_SPC, KC_BTN2);
-const key_override_t encoder_select_right_override = ko_make_basic(MOD_MASK_SHIFT, RCS(KC_TAB), RSFT(KC_LEFT));
-const key_override_t encoder_select_left_override = ko_make_basic(MOD_MASK_SHIFT, C(KC_TAB), RSFT(KC_RGHT));
-const key_override_t encoder_app_switcher_ccw = {.trigger_mods     = MOD_MASK_GUI,
+
+// Shift+Option+encoder: send KC_LEFT/KC_RIGHT with mods unsuppressed → macOS word selection
+const key_override_t encoder_word_select_left  = {.trigger_mods  = MOD_MASK_SHIFT | MOD_MASK_ALT,
                                           .layers                 = ~0,
-                                          .suppressed_mods        = KC_NO,
-                                          .options                = ko_options_default, 
-                                          .negative_mod_mask      = (uint8_t) ~(MOD_MASK_GUI),
+                                          .suppressed_mods        = 0,
+                                          .options                = ko_options_default,
+                                          .negative_mod_mask      = (uint8_t) ~(MOD_MASK_SHIFT | MOD_MASK_ALT),
                                           .custom_action          = NULL,
                                           .context                = NULL,
                                           .trigger                = RCS(KC_TAB),
-                                          .replacement            = S(KC_TAB),
-                                          .enabled                = NULL};                                              
-const key_override_t encoder_app_switcher_cw = {.trigger_mods    = MOD_MASK_GUI,  
-                                          .layers                 = ~0, 
-                                          .suppressed_mods        = KC_NO,            
+                                          .replacement            = KC_LEFT,
+                                          .enabled                = NULL};
+const key_override_t encoder_word_select_right = {.trigger_mods  = MOD_MASK_SHIFT | MOD_MASK_ALT,
+                                          .layers                 = ~0,
+                                          .suppressed_mods        = 0,
                                           .options                = ko_options_default,
-                                          .negative_mod_mask      = (uint8_t) ~(MOD_MASK_GUI),
+                                          .negative_mod_mask      = (uint8_t) ~(MOD_MASK_SHIFT | MOD_MASK_ALT),
                                           .custom_action          = NULL,
                                           .context                = NULL,
-                                          .trigger                = C(KC_TAB), 
-                                          .replacement            = KC_TAB,
-                                          .enabled                = NULL}; 
-const key_override_t encoder_scroll_up = {.trigger_mods           = MOD_MASK_ALT,
+                                          .trigger                = C(KC_TAB),
+                                          .replacement            = KC_RIGHT,
+                                          .enabled                = NULL};
+
+// Option+encoder: scroll — guard against Shift also being held
+const key_override_t encoder_scroll_up   = {.trigger_mods        = MOD_MASK_ALT,
                                           .layers                 = ~0,
                                           .suppressed_mods        = MOD_MASK_ALT,
                                           .options                = ko_options_default,
-                                          .negative_mod_mask      = (uint8_t) ~(MOD_MASK_ALT),
+                                          .negative_mod_mask      = MOD_MASK_SHIFT,
                                           .custom_action          = NULL,
                                           .context                = NULL,
                                           .trigger                = RCS(KC_TAB),
                                           .replacement            = KC_WH_U,
                                           .enabled                = NULL};
-const key_override_t encoder_scroll_down = {.trigger_mods         = MOD_MASK_ALT,  
+const key_override_t encoder_scroll_down = {.trigger_mods        = MOD_MASK_ALT,
                                           .layers                 = ~0,
-                                          .suppressed_mods        = MOD_MASK_ALT,            
+                                          .suppressed_mods        = MOD_MASK_ALT,
                                           .options                = ko_options_default,
-                                          .negative_mod_mask      = (uint8_t) ~(MOD_MASK_ALT),
+                                          .negative_mod_mask      = MOD_MASK_SHIFT,
                                           .custom_action          = NULL,
                                           .context                = NULL,
-                                          .trigger                = C(KC_TAB), 
+                                          .trigger                = C(KC_TAB),
                                           .replacement            = KC_WH_D,
-                                          .enabled                = NULL};               
+                                          .enabled                = NULL};
+
+// Shift+encoder: character selection — guard against Option also being held
+const key_override_t encoder_select_right_override = {.trigger_mods = MOD_MASK_SHIFT,
+                                          .layers                 = ~0,
+                                          .suppressed_mods        = MOD_MASK_SHIFT,
+                                          .options                = ko_options_default,
+                                          .negative_mod_mask      = MOD_MASK_ALT,
+                                          .custom_action          = NULL,
+                                          .context                = NULL,
+                                          .trigger                = RCS(KC_TAB),
+                                          .replacement            = RSFT(KC_LEFT),
+                                          .enabled                = NULL};
+const key_override_t encoder_select_left_override  = {.trigger_mods = MOD_MASK_SHIFT,
+                                          .layers                 = ~0,
+                                          .suppressed_mods        = MOD_MASK_SHIFT,
+                                          .options                = ko_options_default,
+                                          .negative_mod_mask      = MOD_MASK_ALT,
+                                          .custom_action          = NULL,
+                                          .context                = NULL,
+                                          .trigger                = C(KC_TAB),
+                                          .replacement            = RSFT(KC_RGHT),
+                                          .enabled                = NULL};
+
+const key_override_t encoder_app_switcher_ccw = {.trigger_mods     = MOD_MASK_GUI,
+                                          .layers                 = ~0,
+                                          .suppressed_mods        = KC_NO,
+                                          .options                = ko_options_default,
+                                          .negative_mod_mask      = (uint8_t) ~(MOD_MASK_GUI),
+                                          .custom_action          = NULL,
+                                          .context                = NULL,
+                                          .trigger                = RCS(KC_TAB),
+                                          .replacement            = S(KC_TAB),
+                                          .enabled                = NULL};
+const key_override_t encoder_app_switcher_cw  = {.trigger_mods     = MOD_MASK_GUI,
+                                          .layers                 = ~0,
+                                          .suppressed_mods        = KC_NO,
+                                          .options                = ko_options_default,
+                                          .negative_mod_mask      = (uint8_t) ~(MOD_MASK_GUI),
+                                          .custom_action          = NULL,
+                                          .context                = NULL,
+                                          .trigger                = C(KC_TAB),
+                                          .replacement            = KC_TAB,
+                                          .enabled                = NULL};
 
 // This globally defines all key overrides to be used
 const key_override_t **key_overrides = (const key_override_t *[]){
     &delete_key_override,
     &right_click_space,
+    &encoder_word_select_left,
+    &encoder_word_select_right,
+    &encoder_scroll_up,
+    &encoder_scroll_down,
     &encoder_select_right_override,
     &encoder_select_left_override,
     &encoder_app_switcher_cw,
     &encoder_app_switcher_ccw,
-    &encoder_scroll_up,
-    &encoder_scroll_down,
     NULL // Null terminate the array of overrides!
 };
 

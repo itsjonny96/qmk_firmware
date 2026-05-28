@@ -16,6 +16,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#ifndef KEYBOARD_ploopyco_madromys
+
 #include "ploopyco.h"
 #include "analog.h"
 #include "opt_encoder.h"
@@ -234,3 +236,5 @@ void eeconfig_init_kb(void) {
     eeconfig_update_kb(keyboard_config.raw);
     eeconfig_init_user();
 }
+
+#endif /* KEYBOARD_ploopyco_madromys */

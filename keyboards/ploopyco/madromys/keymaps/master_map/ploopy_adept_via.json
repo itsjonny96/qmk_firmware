@@ -1,0 +1,21 @@
+{
+  "name": "Ploopy Adept Trackball",
+  "vendorId": "0x5043",
+  "productId": "0x5C47",
+  "matrix": {
+    "rows": 1,
+    "cols": 6
+  },
+  "layouts": {
+    "keymap": [
+      [
+        {"matrix": [0, 0], "x": 0,    "y": 2.25, "w": 1.75, "h": 2,    "label": "DPI"},
+        {"matrix": [0, 1], "x": 0,    "y": 0,                "h": 2,    "label": "Top Left Left"},
+        {"matrix": [0, 2], "x": 1.25, "y": 0,                "h": 1.25, "label": "Top Left"},
+        {"matrix": [0, 3], "x": 2.5,  "y": 0,                "h": 1.25, "label": "Top Right"},
+        {"matrix": [0, 4], "x": 3.75, "y": 0,                "h": 2,    "label": "Top Right Right"},
+        {"matrix": [0, 5], "x": 3,    "y": 2.25, "w": 1.75, "h": 2,    "label": "Bottom Right"}
+      ]
+    ]
+  }
+}

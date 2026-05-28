@@ -1,0 +1,5 @@
+#pragma once
+
+#define TAPPING_TERM 125
+#define ENCODER_RESOLUTION 4
+#define TAP_HOLD_CAPS_DELAY 20

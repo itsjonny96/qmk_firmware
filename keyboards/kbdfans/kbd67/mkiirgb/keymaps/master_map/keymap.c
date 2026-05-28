@@ -22,25 +22,47 @@ enum custom_keycodes {
 
 // TAP DANCE — single hold: MO(1), double-tap hold: MO(2)
 
-typedef enum { TD_NONE, TD_UNKNOWN, TD_SINGLE_HOLD, TD_DOUBLE_HOLD } td_state_t;
+typedef enum { TD_NONE, TD_UNKNOWN, TD_SINGLE_TAP, TD_SINGLE_HOLD, TD_DOUBLE_HOLD } td_state_t;
 
 static td_state_t layer_td_state = TD_NONE;
+static bool ropt_held       = false;
+static bool ropt_registered = false;
+static bool layer1_via_rctl = false;
 
 static td_state_t cur_dance(tap_dance_state_t *state) {
-    if (state->count == 1 && state->pressed) return TD_SINGLE_HOLD;
-    if (state->count == 2 && state->pressed) return TD_DOUBLE_HOLD;
+    if (state->count == 1 && !state->pressed) return TD_SINGLE_TAP;
+    if (state->count == 1 &&  state->pressed) return TD_SINGLE_HOLD;
+    if (state->count == 2 &&  state->pressed) return TD_DOUBLE_HOLD;
     return TD_NONE;
 }
 
 void layer_td_finished(tap_dance_state_t *state, void *user_data) {
     layer_td_state = cur_dance(state);
-    if (layer_td_state == TD_SINGLE_HOLD) layer_on(LAYER1);
-    else if (layer_td_state == TD_DOUBLE_HOLD) layer_on(LAYER2);
+    if (layer_td_state == TD_SINGLE_TAP) {
+        tap_code(KC_ROPT);
+    } else if (layer_td_state == TD_SINGLE_HOLD) {
+        ropt_held = true;
+        ropt_registered = true;
+        register_code(KC_ROPT);
+    } else if (layer_td_state == TD_DOUBLE_HOLD) {
+        layer_on(LAYER2);
+    }
 }
 
 void layer_td_reset(tap_dance_state_t *state, void *user_data) {
-    if (layer_td_state == TD_SINGLE_HOLD) layer_off(LAYER1);
-    else if (layer_td_state == TD_DOUBLE_HOLD) layer_off(LAYER2);
+    if (layer_td_state == TD_SINGLE_HOLD) {
+        ropt_held = false;
+        if (layer1_via_rctl) {
+            layer1_via_rctl = false;
+            layer_off(LAYER1);
+        }
+        if (ropt_registered) {
+            unregister_code(KC_ROPT);
+            ropt_registered = false;
+        }
+    } else if (layer_td_state == TD_DOUBLE_HOLD) {
+        layer_off(LAYER2);
+    }
     layer_td_state = TD_NONE;
 }
 
@@ -154,6 +176,22 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
+        case KC_RCTL:
+            if (ropt_held && record->event.pressed) {
+                if (ropt_registered) {
+                    unregister_code(KC_ROPT);
+                    ropt_registered = false;
+                }
+                layer1_via_rctl = true;
+                layer_on(LAYER1);
+                return false;
+            }
+            if (!record->event.pressed && layer1_via_rctl) {
+                layer1_via_rctl = false;
+                layer_off(LAYER1);
+                return false;
+            }
+            return true;
         case RGB_REFRESH:
             if (record->event.pressed) {
                 rgb_matrix_set_suspend_state(false);
