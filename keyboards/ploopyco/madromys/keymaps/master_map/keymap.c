@@ -20,6 +20,9 @@
 extern keyboard_config_t keyboard_config;
 extern uint16_t          dpi_array[];
 
+static bool drag_scroll_active = false;
+
+
 enum user_keycodes {
     KC_SCRNSHT = QK_USER_0,
     DPI_UP,
@@ -55,26 +58,59 @@ tap_dance_action_t tap_dance_actions[] = {
 };
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
-    [0] = LAYOUT( LGUI(KC_C), TD(TD_CMDV), DRAG_SCROLL, KC_SCRNSHT, KC_BTN1, LT(1, KC_BTN2) ),
-    [1] = LAYOUT( _______,    DPI_DOWN,    DPI_UP,      _______,    _______, _______        ),
+    [0] = LAYOUT( LGUI(KC_C), TD(TD_CMDV), DRAG_SCROLL, KC_SCRNSHT, MS_BTN1, LT(1, MS_BTN2) ),
+    [1] = LAYOUT( LGUI(KC_LBRC), DPI_DOWN, DPI_UP, LGUI(KC_RBRC), _______, _______ ),
 };
 
+void pointing_device_init_user(void) {
+    // Lower SQUAL and raw-data thresholds so the sensor tracks a dark ball
+    pmw33xx_write(0, REG_Min_SQ_Run,         0x05);
+    pmw33xx_write(0, REG_Raw_Data_Threshold, 0x05);
+}
+
 report_mouse_t pointing_device_task_user(report_mouse_t mouse_report) {
-    static float smooth_x = 0.0f, smooth_y = 0.0f;
-    const float alpha = 0.95f;
-    smooth_x = alpha * mouse_report.x + (1.0f - alpha) * smooth_x;
-    smooth_y = alpha * mouse_report.y + (1.0f - alpha) * smooth_y;
-    int16_t out_x = (int16_t)smooth_x;
-    int16_t out_y = (int16_t)smooth_y;
-    smooth_x -= out_x;
-    smooth_y -= out_y;
-    mouse_report.x = out_x;
-    mouse_report.y = out_y;
+    // Pointer acceleration
+    float x      = (float)mouse_report.x;
+    float y      = (float)mouse_report.y;
+    float mag    = (float)(abs(mouse_report.x) + abs(mouse_report.y));
+    float factor = 1.0f + mag * 0.10f;
+    mouse_report.x = (int16_t)(x * factor);
+    mouse_report.y = (int16_t)(y * factor);
+
+    // Drag scroll inertia
+    static float scroll_vel_h = 0.0f, scroll_vel_v = 0.0f;
+    static float scroll_carry_h = 0.0f, scroll_carry_v = 0.0f;
+
+    if (drag_scroll_active) {
+        if (mouse_report.h != 0) scroll_vel_h = 0.6f * (float)mouse_report.h + 0.4f * scroll_vel_h;
+        if (mouse_report.v != 0) scroll_vel_v = 0.6f * (float)mouse_report.v + 0.4f * scroll_vel_v;
+        scroll_carry_h = 0.0f;
+        scroll_carry_v = 0.0f;
+    } else {
+        scroll_vel_h *= 0.99f;
+        scroll_carry_h += scroll_vel_h;
+        int8_t out_h = (int8_t)scroll_carry_h;
+        scroll_carry_h -= (float)out_h;
+        mouse_report.h = out_h;
+
+        scroll_vel_v *= 0.99f;
+        scroll_carry_v += scroll_vel_v;
+        int8_t out_v = (int8_t)scroll_carry_v;
+        scroll_carry_v -= (float)out_v;
+        mouse_report.v = out_v;
+
+        if (scroll_vel_h > -0.05f && scroll_vel_h < 0.05f) { scroll_vel_h = 0.0f; scroll_carry_h = 0.0f; }
+        if (scroll_vel_v > -0.05f && scroll_vel_v < 0.05f) { scroll_vel_v = 0.0f; scroll_carry_v = 0.0f; }
+    }
+
     return mouse_report;
 }
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
+        case DRAG_SCROLL:
+            drag_scroll_active = record->event.pressed;
+            return true;
         case KC_SCRNSHT:
             if (record->event.pressed) {
                 register_mods(MOD_BIT(KC_LCTL) | MOD_BIT(KC_LGUI) | MOD_BIT(KC_LSFT));
