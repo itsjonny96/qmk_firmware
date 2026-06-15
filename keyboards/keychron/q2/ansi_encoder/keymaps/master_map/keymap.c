@@ -16,6 +16,7 @@
 
 #include QMK_KEYBOARD_H
 #include "keychron_common.h"
+#include "timer.h"
 
 enum layers{
     MAC_BASE,
@@ -77,7 +78,7 @@ const key_override_t encoder_scroll_up   = {.trigger_mods        = MOD_MASK_ALT,
                                           .custom_action          = NULL,
                                           .context                = NULL,
                                           .trigger                = RCS(KC_TAB),
-                                          .replacement            = KC_WH_U,
+                                          .replacement            = MS_WHLU,
                                           .enabled                = NULL};
 const key_override_t encoder_scroll_down = {.trigger_mods        = MOD_MASK_ALT,
                                           .layers                 = ~0,
@@ -87,7 +88,7 @@ const key_override_t encoder_scroll_down = {.trigger_mods        = MOD_MASK_ALT,
                                           .custom_action          = NULL,
                                           .context                = NULL,
                                           .trigger                = C(KC_TAB),
-                                          .replacement            = KC_WH_D,
+                                          .replacement            = MS_WHLD,
                                           .enabled                = NULL};
 
 // Shift+encoder: character selection — guard against Option also being held
@@ -134,7 +135,7 @@ const key_override_t encoder_app_switcher_cw  = {.trigger_mods     = MOD_MASK_GU
                                           .enabled                = NULL};
 
 // This globally defines all key overrides to be used
-const key_override_t **key_overrides = (const key_override_t *[]){
+const key_override_t *key_overrides[] = {
     &delete_key_override,
     &encoder_word_select_left,
     &encoder_word_select_right,
@@ -144,17 +145,56 @@ const key_override_t **key_overrides = (const key_override_t *[]){
     &encoder_select_left_override,
     &encoder_app_switcher_cw,
     &encoder_app_switcher_ccw,
-    NULL // Null terminate the array of overrides!
 };
 
 //LIGHTING
 
-bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
-    if (host_keyboard_led_state().caps_lock) {
-        for (uint8_t i = led_min; i < led_max; i++) {
-            if (g_led_config.flags[i] & LED_FLAG_KEYLIGHT) {
+static void caps_word_chevrons_downward(uint8_t led_min, uint8_t led_max) {
+    uint16_t t        = (uint16_t)(timer_read32() >> 3);
+    uint8_t  center_x = 112;
+
+    for (uint8_t i = led_min; i < led_max; i++) {
+        if (g_led_config.flags[i] & (LED_FLAG_KEYLIGHT | LED_FLAG_MODIFIER)) {
+            uint8_t  x     = g_led_config.point[i].x;
+            uint8_t  y     = g_led_config.point[i].y;
+            uint8_t  dx    = (x > center_x) ? (x - center_x) : (center_x - x);
+            uint16_t chev  = (uint16_t)y + (dx >> 1);
+            uint16_t phase = (t - chev) % 56;
+            if (phase < 18) {
                 rgb_matrix_set_color(i, RGB_RED);
+            } else {
+                rgb_matrix_set_color(i, 0, 0, 0);
             }
+        }
+    }
+}
+
+static void caps_chevrons_upward(uint8_t led_min, uint8_t led_max) {
+    uint16_t t        = (uint16_t)(timer_read32() >> 3);
+    uint8_t  center_x = 112;
+
+    for (uint8_t i = led_min; i < led_max; i++) {
+        if (g_led_config.flags[i] & (LED_FLAG_KEYLIGHT | LED_FLAG_MODIFIER)) {
+            uint8_t  x     = g_led_config.point[i].x;
+            uint8_t  y     = g_led_config.point[i].y;
+            uint8_t  dx    = (x > center_x) ? (x - center_x) : (center_x - x);
+            uint16_t chev  = (uint16_t)(64u - y) + (dx >> 1);
+            uint16_t phase = (t - chev) % 56;
+            if (phase < 18) {
+                rgb_matrix_set_color(i, RGB_RED);
+            } else {
+                rgb_matrix_set_color(i, 0, 0, 0);
+            }
+        }
+    }
+}
+
+bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
+    if (is_caps_word_on()) {
+        caps_word_chevrons_downward(led_min, led_max);
+    } else {
+        if (host_keyboard_led_state().caps_lock) {
+            caps_chevrons_upward(led_min, led_max);
         }
     }
     if (get_highest_layer(layer_state) == 2) {
@@ -209,20 +249,20 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_GRV,  KC_BRID, KC_BRIU, KC_MCTL, KC_LPAD, _______, _______, _______, _______, KC_MPRV, KC_MNXT, KC_VOLD,  KC_VOLU,    KC_DEL,          _______,
         _______, _______, KC_UP,   _______, _______, _______, _______, _______, _______, _______, KC_MPLY, _______,  _______,   _______,          KC_PAGE_UP,
         _______, KC_LEFT, KC_DOWN, KC_RGHT, _______, _______, _______, _______, _______, _______, _______, _______,             KC_PGUP,          KC_PAGE_DOWN,
-        _______,         RGB_TOG, RGB_MOD, RGB_RMOD, RGB_HUI, RGB_HUD, RGB_SAI, RGB_SAD, RGB_VAI, RGB_VAD, _______,             KC_PGDN, _______,
-        _______, _______, _______,                            _______,                            _______, _______,  _______,   KC_WH_L, _______, KC_WH_R),
+        _______,         RM_TOGG, RM_NEXT, RM_PREV, RM_HUEU, RM_HUED, RM_SATU, RM_SATD, RM_VALU, RM_VALD, _______,             KC_PGDN, _______,
+        _______, _______, _______,                            _______,                            _______, _______,  _______,   MS_WHLL, _______, MS_WHLR),
 
     [_FN2] = LAYOUT_ansi_67(
-        KC_GRV,  KC_BRID, KC_BRIU, KC_TASK, KC_FLXP, RGB_VAD, RGB_VAI, KC_MPRV, KC_MPLY, KC_MNXT, KC_MUTE, KC_VOLD,  KC_VOLU,   _______,          _______,
-        RGB_TOG, RGB_MOD, RGB_VAI, RGB_HUI, RGB_SAI, RGB_SPI, _______, _______, _______, _______, _______, _______,  _______,   _______,          _______,
-        _______, RGB_RMOD,RGB_VAD, RGB_HUD, RGB_SAD, RGB_SPD, _______, _______, _______, _______, _______, _______,             _______,          _______,
+        KC_GRV,  KC_BRID, KC_BRIU, KC_TASK, KC_FLXP, RM_VALD, RM_VALU, KC_MPRV, KC_MPLY, KC_MNXT, KC_MUTE, KC_VOLD,  KC_VOLU,   _______,          _______,
+        RM_TOGG, RM_NEXT, RM_VALU, RM_HUEU, RM_SATU, RM_SPDU, _______, _______, _______, _______, _______, _______,  _______,   _______,          _______,
+        _______, RM_PREV,RM_VALD, RM_HUED, RM_SATD, RM_SPDD, _______, _______, _______, _______, _______, _______,             _______,          _______,
         _______,          _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,             _______, _______,
         _______, _______, _______,                            _______,                            _______, _______,  _______,   _______, _______, _______),
 
     [_FN3] = LAYOUT_ansi_67(
         KC_GRV,  KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,   KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_F11,   KC_F12,    _______,          _______,
-        RGB_TOG, RGB_MOD, RGB_VAI, RGB_HUI, RGB_SAI, RGB_SPI, _______, _______, _______, _______, _______, _______,  _______,   _______,          KC_HOME,
-        _______, KC_WH_L, RGB_VAD, KC_WH_R, RGB_SAD, RGB_SPD, _______, _______, KC_DATH, _______, _______, _______,             KC_HOME,           KC_END,
+        RM_TOGG, RM_NEXT, RM_VALU, RM_HUEU, RM_SATU, RM_SPDU, _______, _______, _______, _______, _______, _______,  _______,   _______,          KC_HOME,
+        _______, MS_WHLL, RM_VALD, MS_WHLR, RM_SATD, RM_SPDD, _______, _______, KC_DATH, _______, _______, _______,             KC_HOME,           KC_END,
         _______,          _______, _______, KC_DCVC, KC_SPFL, _______, _______, _______, _______, _______, _______,             KC_END,  LCMD(KC_UP),
         _______, _______, _______,                            _______,                            _______, _______,  _______,   _______, LCMD(KC_DOWN), _______)
 };
@@ -233,7 +273,7 @@ const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
     [WIN_BASE] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU) },
     [_FN1]     = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU) },
     [_FN2]     = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU) },
-    [_FN3]     = { ENCODER_CCW_CW(KC_WH_U, KC_WH_D) },
+    [_FN3]     = { ENCODER_CCW_CW(MS_WHLU, MS_WHLD) },
 };
 #endif
 

@@ -17,14 +17,7 @@
 #include QMK_KEYBOARD_H
 #include "keychron_common.h"
 #include "timer.h"
-
-#define CAPS_WORD_BLINK_MS 300
-
-static uint32_t cw_blink_timer = 0;
-static bool cw_blink_on = true;
-
-static uint32_t layer_pulse_timer = 0;
-static bool layer_pulse_on = true;
+#include <lib/lib8tion/lib8tion.h>
 
 enum layers{
     MAC_BASE,
@@ -38,45 +31,18 @@ enum user_keycodes {
     KC_SCRNSHT = QK_KB_15,
 };
 
-// TAP DANCE — tap: KC_SPC, single hold: MO(_FN1), double-tap hold: MO(_FN3)
+// HOLD-ON-OTHER-KEY-PRESS — right space: tap=KC_SPC, hold+key=MO(_FN1)
 
-typedef enum { TD_NONE, TD_SINGLE_TAP, TD_SINGLE_HOLD, TD_DOUBLE_HOLD } td_state_t;
-
-static td_state_t layer_td_state = TD_NONE;
-
-static td_state_t cur_dance(tap_dance_state_t *state) {
-    if (state->count == 1 && !state->pressed) return TD_SINGLE_TAP;
-    if (state->count == 1 &&  state->interrupted)  return TD_SINGLE_TAP;
-    if (state->count == 1 &&  state->pressed)      return TD_SINGLE_HOLD;
-    if (state->count == 2 &&  state->pressed)      return TD_DOUBLE_HOLD;
-    return TD_NONE;
-}
-
-void layer_td_finished(tap_dance_state_t *state, void *user_data) {
-    layer_td_state = cur_dance(state);
-    if (layer_td_state == TD_SINGLE_TAP) {
-        tap_code(KC_SPC);
-    } else if (layer_td_state == TD_SINGLE_HOLD) {
-        layer_on(_FN1);
-    } else if (layer_td_state == TD_DOUBLE_HOLD) {
-        layer_on(_FN3);
+uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
+    switch (keycode) {
+        case LT(_FN1, KC_SPC): return 30000;
+        default:               return TAPPING_TERM;
     }
 }
 
-void layer_td_reset(tap_dance_state_t *state, void *user_data) {
-    if (layer_td_state == TD_SINGLE_HOLD) {
-        layer_off(_FN1);
-    } else if (layer_td_state == TD_DOUBLE_HOLD) {
-        layer_off(_FN3);
-    }
-    layer_td_state = TD_NONE;
+bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
+    return keycode == LT(_FN1, KC_SPC);
 }
-
-enum { TD_LAYER };
-
-tap_dance_action_t tap_dance_actions[] = {
-    [TD_LAYER] = ACTION_TAP_DANCE_FN_ADVANCED(NULL, layer_td_finished, layer_td_reset)
-};
 
 // COMBOS
 
@@ -121,7 +87,7 @@ const key_override_t encoder_scroll_up   = {.trigger_mods        = MOD_MASK_ALT,
                                           .custom_action          = NULL,
                                           .context                = NULL,
                                           .trigger                = RCS(KC_TAB),
-                                          .replacement            = KC_WH_U,
+                                          .replacement            = MS_WHLU,
                                           .enabled                = NULL};
 const key_override_t encoder_scroll_down = {.trigger_mods        = MOD_MASK_ALT,
                                           .layers                 = ~0,
@@ -131,7 +97,7 @@ const key_override_t encoder_scroll_down = {.trigger_mods        = MOD_MASK_ALT,
                                           .custom_action          = NULL,
                                           .context                = NULL,
                                           .trigger                = C(KC_TAB),
-                                          .replacement            = KC_WH_D,
+                                          .replacement            = MS_WHLD,
                                           .enabled                = NULL};
 
 // Shift+encoder: character selection — guard against Option also being held
@@ -177,7 +143,7 @@ const key_override_t encoder_app_switcher_cw  = {.trigger_mods   = MOD_MASK_GUI,
                                           .replacement            = KC_TAB,
                                           .enabled                = NULL};
 
-const key_override_t **key_overrides = (const key_override_t *[]){
+const key_override_t *key_overrides[] = {
     &delete_key_override,
     &encoder_word_select_left,
     &encoder_word_select_right,
@@ -187,25 +153,104 @@ const key_override_t **key_overrides = (const key_override_t *[]){
     &encoder_select_left_override,
     &encoder_app_switcher_cw,
     &encoder_app_switcher_ccw,
-    NULL
 };
 
 // LIGHTING
 
-static void set_layer_indicator(uint8_t layer, uint8_t led_min, uint8_t led_max, bool on, uint8_t r, uint8_t g, uint8_t b) {
-    for (uint8_t row = 0; row < MATRIX_ROWS; ++row) {
-        for (uint8_t col = 0; col < MATRIX_COLS; ++col) {
-            uint8_t index = g_led_config.matrix_co[row][col];
-            if (index >= led_min && index < led_max && index != NO_LED &&
-                keymap_key_to_keycode(layer, (keypos_t){col, row}) > _______) {
-                if (on) {
-                    rgb_matrix_set_color(index, r, g, b);
-                } else {
-                    rgb_matrix_set_color(index, 0, 0, 0);
-                }
+static void set_layer_ripple(uint8_t led_min, uint8_t led_max, uint8_t r, uint8_t g, uint8_t b) {
+    uint8_t t = (uint8_t)(timer_read32() >> 1);
+    for (uint8_t i = led_min; i < led_max; i++) {
+        if (g_led_config.flags[i] & (LED_FLAG_KEYLIGHT | LED_FLAG_MODIFIER)) {
+            int16_t dx   = (int16_t)g_led_config.point[i].x - 112;
+            int16_t dy   = (int16_t)g_led_config.point[i].y - 32;
+            uint8_t dist = sqrt16((uint16_t)((int32_t)dx * dx + (int32_t)dy * dy));
+            int16_t raw  = (int16_t)sin8(t - dist * 2) - 128;
+            uint8_t bri  = raw > 0 ? (uint8_t)((uint16_t)raw * 2) : 0;
+            rgb_matrix_set_color(i,
+                (uint16_t)r * bri >> 8,
+                (uint16_t)g * bri >> 8,
+                (uint16_t)b * bri >> 8);
+        }
+    }
+}
+
+static void caps_word_chevrons_downward(uint8_t led_min, uint8_t led_max) {
+    uint16_t t        = (uint16_t)(timer_read32() >> 3);
+    uint8_t  center_x = 112;
+
+    for (uint8_t i = led_min; i < led_max; i++) {
+        if (g_led_config.flags[i] & (LED_FLAG_KEYLIGHT | LED_FLAG_MODIFIER)) {
+            uint8_t  x     = g_led_config.point[i].x;
+            uint8_t  y     = g_led_config.point[i].y;
+            uint8_t  dx    = (x > center_x) ? (x - center_x) : (center_x - x);
+            uint16_t chev  = (uint16_t)y + (dx >> 1);
+            uint16_t phase = (t - chev) % 56;
+            if (phase < 18) {
+                rgb_matrix_set_color(i, RGB_RED);
+            } else {
+                rgb_matrix_set_color(i, 0, 0, 0);
             }
         }
     }
+}
+
+static void caps_chevrons_upward(uint8_t led_min, uint8_t led_max) {
+    uint16_t t        = (uint16_t)(timer_read32() >> 3);
+    uint8_t  center_x = 112;
+
+    for (uint8_t i = led_min; i < led_max; i++) {
+        if (g_led_config.flags[i] & (LED_FLAG_KEYLIGHT | LED_FLAG_MODIFIER)) {
+            uint8_t  x     = g_led_config.point[i].x;
+            uint8_t  y     = g_led_config.point[i].y;
+            uint8_t  dx    = (x > center_x) ? (x - center_x) : (center_x - x);
+            uint16_t chev  = (uint16_t)(64u - y) + (dx >> 1);
+            uint16_t phase = (t - chev) % 56;
+            if (phase < 18) {
+                rgb_matrix_set_color(i, RGB_RED);
+            } else {
+                rgb_matrix_set_color(i, 0, 0, 0);
+            }
+        }
+    }
+}
+
+// Typing heat: recency of last keypress mapped to beacon color
+#define HEAT_DECAY_MS    5000   // full cool-down over 5 seconds of no typing
+
+static uint32_t last_keypress_time = 0;
+static bool     has_typed          = false;
+
+// Aircraft anti-collision beacon: double-flash ~20 cycles/min
+// Color tracks typing heat: white (idle) → yellow → red (active)
+#define BEACON_PERIOD_MS 3000
+#define BEACON_FLASH_MS  65
+#define BEACON_GAP_MS    65
+
+static void esc_beacon(void) {
+    uint32_t t   = timer_read32() % BEACON_PERIOD_MS;
+    bool     lit = (t < BEACON_FLASH_MS) ||
+                   (t >= (BEACON_FLASH_MS + BEACON_GAP_MS) &&
+                    t <  (BEACON_FLASH_MS * 2 + BEACON_GAP_MS));
+
+    uint8_t heat = 0;
+    if (has_typed) {
+        uint32_t elapsed = timer_elapsed32(last_keypress_time);
+        heat = (elapsed >= HEAT_DECAY_MS) ? 0
+             : (uint8_t)(255 - (uint32_t)elapsed * 255 / HEAT_DECAY_MS);
+    }
+
+    // red (active) → ... → blue → white (idle)
+    // hue sweeps red→blue across full heat range
+    // saturation holds at 255 until heat < 80, then fades blue→white
+    uint8_t hue = (uint8_t)(170 - (uint32_t)heat * 170 / 255);
+    uint8_t sat = (heat < 80) ? (uint8_t)((uint32_t)heat * 255 / 80) : 255;
+    RGB     col = hsv_to_rgb((HSV){hue, sat, 255});
+    uint8_t rc  = col.r;
+    uint8_t gc  = col.g;
+    uint8_t bc  = col.b;
+
+    uint8_t idx = g_led_config.matrix_co[0][0];
+    rgb_matrix_set_color(idx, lit ? rc : 0, lit ? gc : 0, lit ? bc : 0);
 }
 
 static bool rgb_was_enabled = true;
@@ -223,51 +268,22 @@ void suspend_wakeup_init_user(void) {
 }
 
 bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
-    if (layer_pulse_timer == 0) {
-        layer_pulse_timer = timer_read32();
-        layer_pulse_on = true;
-    }
-    if (timer_elapsed32(layer_pulse_timer) >= CAPS_WORD_BLINK_MS) {
-        layer_pulse_timer = timer_read32();
-        layer_pulse_on = !layer_pulse_on;
-    }
-
     if (get_highest_layer(layer_state) == _FN1) {
-        set_layer_indicator(_FN1, led_min, led_max, layer_pulse_on, 0, 255, 0);
+        set_layer_ripple(led_min, led_max, 0, 255, 0);
     }
     if (get_highest_layer(layer_state) == _FN3) {
-        set_layer_indicator(_FN3, led_min, led_max, layer_pulse_on, 0, 0, 255);
+        set_layer_ripple(led_min, led_max, 0, 0, 255);
     }
 
     if (is_caps_word_on()) {
-        if (cw_blink_timer == 0) {
-            cw_blink_timer = timer_read32();
-            cw_blink_on = true;
-        }
-        if (timer_elapsed32(cw_blink_timer) >= CAPS_WORD_BLINK_MS) {
-            cw_blink_timer = timer_read32();
-            cw_blink_on = !cw_blink_on;
-        }
-        for (uint8_t i = led_min; i < led_max; i++) {
-            if (g_led_config.flags[i] & LED_FLAG_KEYLIGHT) {
-                if (cw_blink_on) {
-                    rgb_matrix_set_color(i, RGB_RED);
-                } else {
-                    rgb_matrix_set_color(i, 0, 0, 0);
-                }
-            }
-        }
+        caps_word_chevrons_downward(led_min, led_max);
     } else {
-        cw_blink_timer = 0;
-        cw_blink_on = true;
         if (host_keyboard_led_state().caps_lock) {
-            for (uint8_t i = led_min; i < led_max; i++) {
-                if (g_led_config.flags[i] & LED_FLAG_KEYLIGHT) {
-                    rgb_matrix_set_color(i, RGB_RED);
-                }
-            }
+            caps_chevrons_upward(led_min, led_max);
         }
     }
+
+    esc_beacon();  // always last — overrides all other effects on ESC
 
     return false;
 }
@@ -280,7 +296,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_TAB,   KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,    KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,    KC_LBRC,  KC_RBRC,  KC_BSLS,          KC_PGUP,
         KC_CAPS,  KC_A,    KC_S,    KC_D,    KC_F,    KC_G,             KC_H,    KC_J,    KC_K,    KC_L,    KC_SCLN,  KC_QUOT,  KC_ENT,           KC_PGDN,
         KC_LSFT,           KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,    KC_B,    KC_N,    KC_M,    KC_COMM, KC_DOT,   KC_SLSH,  KC_RSFT, KC_UP,
-        KC_LCTL,  KC_ROPT, KC_RCMD,          KC_SPC,           KC_HYPR,  KC_ROPT,         TD(TD_LAYER),     KC_RCTL,            KC_LEFT, KC_DOWN, KC_RGHT),
+        KC_LCTL,  KC_ROPT, KC_RCMD,          KC_SPC,           MO(_FN3), KC_ROPT,         LT(_FN1, KC_SPC), KC_RCTL,            KC_LEFT, KC_DOWN, KC_RGHT),
 
     [WIN_BASE] = LAYOUT_ansi_69(
         KC_ESC,  KC_1,    KC_2,    KC_3,    KC_4,    KC_5,    KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    KC_MINS,  KC_EQL,   KC_BSPC,          KC_MUTE,
@@ -292,21 +308,21 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_FN1] = LAYOUT_ansi_69(
         KC_GRV,  KC_BRID, KC_BRIU, KC_MCTL, KC_LPAD, _______, _______, _______, _______, KC_MPRV, KC_MNXT, KC_VOLD,  KC_VOLU,  KC_DEL,           _______,
         _______, _______, KC_UP,   _______, _______, _______, _______, _______, _______, _______, KC_MPLY, _______,  _______,  _______,          KC_SCRNSHT,
-        CW_TOGG, KC_LEFT, KC_DOWN, KC_RGHT, _______, _______,          _______, _______, _______, _______, _______,  _______,  KC_PGUP,          KC_BTN2,
-        _______,          RGB_TOG, RGB_MOD, RGB_RMOD, RGB_HUI, RGB_HUD, _______, RGB_SAI, RGB_SAD, RGB_VAI, RGB_VAD, _______,  KC_PGDN, _______,
-        _______, _______, _______,          _______,          _______, _______,          _______,          _______,            KC_WH_L, _______, KC_WH_R),
+        CW_TOGG, KC_LEFT, KC_DOWN, KC_RGHT, _______, _______,          _______, _______, _______, _______, _______,  _______,  KC_PGUP,          MS_BTN2,
+        _______,          RM_TOGG, RM_NEXT, RM_PREV, RM_HUEU, RM_HUED, _______, RM_SATU, RM_SATD, RM_VALU, RM_VALD, _______,  KC_PGDN, _______,
+        _______, _______, _______,          _______,          _______, _______,          _______,          _______,            MS_WHLL, _______, MS_WHLR),
 
     [_FN2] = LAYOUT_ansi_69(
-        KC_GRV,  KC_BRID, KC_BRIU, KC_TASK, KC_FLXP, RGB_VAD, RGB_VAI, KC_MPRV, KC_MPLY, KC_MNXT, KC_MUTE, KC_VOLD,  KC_VOLU,  _______,          _______,
-        RGB_TOG, RGB_MOD, RGB_VAI, RGB_HUI, RGB_SAI, RGB_SPI, _______, _______, _______, _______, _______, _______,  _______,  _______,          _______,
-        _______, RGB_RMOD,RGB_VAD, RGB_HUD, RGB_SAD, RGB_SPD,          _______, _______, _______, _______, _______,  _______,  _______,          _______,
+        KC_GRV,  KC_BRID, KC_BRIU, KC_TASK, KC_FLXP, RM_VALD, RM_VALU, KC_MPRV, KC_MPLY, KC_MNXT, KC_MUTE, KC_VOLD,  KC_VOLU,  _______,          _______,
+        RM_TOGG, RM_NEXT, RM_VALU, RM_HUEU, RM_SATU, RM_SPDU, _______, _______, _______, _______, _______, _______,  _______,  _______,          _______,
+        _______, RM_PREV,RM_VALD, RM_HUED, RM_SATD, RM_SPDD,          _______, _______, _______, _______, _______,  _______,  _______,          _______,
         _______,          _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,  _______,  _______, _______,
         _______, _______, _______,          _______,          _______, _______,          _______,          _______,            _______, _______, _______),
 
     [_FN3] = LAYOUT_ansi_69(
         KC_GRV,  KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,   KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_F11,   KC_F12,   _______,          _______,
-        RGB_TOG, RGB_MOD, KC_WH_U, RGB_HUI, RGB_SAI, RGB_SPI, _______, _______, _______, _______, _______, _______,  _______,  _______,          KC_HOME,
-        _______, KC_WH_L, KC_WH_D, KC_WH_R, RGB_SAD, RGB_SPD,          _______, _______, _______, _______, _______,  _______,  KC_HOME,          KC_END,
+        RM_TOGG, RM_NEXT, MS_WHLU, RM_HUEU, RM_SATU, RM_SPDU, _______, _______, _______, _______, _______, _______,  _______,  _______,          KC_HOME,
+        _______, MS_WHLL, MS_WHLD, MS_WHLR, RM_SATD, RM_SPDD,          _______, _______, _______, _______, _______,  _______,  KC_HOME,          KC_END,
         _______,          _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,  _______,  KC_END,  LCMD(KC_UP),
         _______, _______, _______,          _______,          _______, _______,          _______,          _______,            _______, LCMD(KC_DOWN), _______)
 };
@@ -322,6 +338,10 @@ const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
 #endif
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    if (record->event.pressed) {
+        has_typed          = true;
+        last_keypress_time = timer_read32();
+    }
     switch (keycode) {
         case KC_LOCK_SCREEN:
             if (record->event.pressed) {
