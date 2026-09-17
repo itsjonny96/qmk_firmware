@@ -17,6 +17,8 @@
 #include QMK_KEYBOARD_H
 #include "keychron_common.h"
 #include "timer.h"
+#include "rgb_indicators.h"
+#include "caps_word_dance.h"
 
 enum layers{
     MAC_BASE,
@@ -25,6 +27,24 @@ enum layers{
     _FN2,
     _FN3
 };
+
+// CAPS WORD DANCE — MAC_BASE/WIN_BASE's old KC_CAPS slot is now TD(TD_CW):
+// 1/2/3 taps hold Caps Word across 1/2/3 words, a hold latches traditional
+// (host) Caps Lock (the only way to reach it now — _FN1's separate CW_TOGG,
+// if present, was made transparent below), and a later standalone press
+// cancels whichever is active. Implementation is shared across all
+// keymaps — see users/jonnyjoya/caps_word_dance.h for the full behavior writeup.
+enum tap_dance_index {
+    TD_CW,
+};
+
+tap_dance_action_t tap_dance_actions[] = {
+    [TD_CW] = ACTION_TAP_DANCE_FN_ADVANCED(cw_each_tap, cw_finished, NULL),
+};
+
+bool caps_word_press_user(uint16_t keycode) {
+    return cw_dance_caps_word_press(keycode, TD(TD_CW));
+}
 
 #define KC_SPFL KC_SUPER_FILL
 #define KC_DATH KC_DUAL_AUTH
@@ -149,46 +169,8 @@ const key_override_t *key_overrides[] = {
 };
 
 //LIGHTING
-
-static void caps_word_chevrons_downward(uint8_t led_min, uint8_t led_max) {
-    uint16_t t        = (uint16_t)(timer_read32() >> 3);
-    uint8_t  center_x = 112;
-
-    for (uint8_t i = led_min; i < led_max; i++) {
-        if (g_led_config.flags[i] & (LED_FLAG_KEYLIGHT | LED_FLAG_MODIFIER)) {
-            uint8_t  x     = g_led_config.point[i].x;
-            uint8_t  y     = g_led_config.point[i].y;
-            uint8_t  dx    = (x > center_x) ? (x - center_x) : (center_x - x);
-            uint16_t chev  = (uint16_t)y + (dx >> 1);
-            uint16_t phase = (t - chev) % 56;
-            if (phase < 18) {
-                rgb_matrix_set_color(i, RGB_RED);
-            } else {
-                rgb_matrix_set_color(i, 0, 0, 0);
-            }
-        }
-    }
-}
-
-static void caps_chevrons_upward(uint8_t led_min, uint8_t led_max) {
-    uint16_t t        = (uint16_t)(timer_read32() >> 3);
-    uint8_t  center_x = 112;
-
-    for (uint8_t i = led_min; i < led_max; i++) {
-        if (g_led_config.flags[i] & (LED_FLAG_KEYLIGHT | LED_FLAG_MODIFIER)) {
-            uint8_t  x     = g_led_config.point[i].x;
-            uint8_t  y     = g_led_config.point[i].y;
-            uint8_t  dx    = (x > center_x) ? (x - center_x) : (center_x - x);
-            uint16_t chev  = (uint16_t)(64u - y) + (dx >> 1);
-            uint16_t phase = (t - chev) % 56;
-            if (phase < 18) {
-                rgb_matrix_set_color(i, RGB_RED);
-            } else {
-                rgb_matrix_set_color(i, 0, 0, 0);
-            }
-        }
-    }
-}
+// caps_word_chevrons_downward()/caps_chevrons_upward() are shared across
+// boards now — see users/jonnyjoya/rgb_indicators.c.
 
 bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     if (is_caps_word_on()) {
@@ -241,14 +223,14 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [MAC_BASE] = LAYOUT_ansi_67(
         QK_GESC,  KC_1,    KC_2,    KC_3,    KC_4,    KC_5,    KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    KC_MINS,  KC_EQL,   KC_BSPC,          KC_MUTE,
         KC_TAB,   KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,    KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,    KC_LBRC,  KC_RBRC,  KC_BSLS,          KC_HOME,
-        KC_CAPS,  KC_A,    KC_S,    KC_D,    KC_F,    KC_G,    KC_H,    KC_J,    KC_K,    KC_L,    KC_SCLN, KC_QUOT,            KC_ENT,           KC_END,
+        TD(TD_CW), KC_A,   KC_S,    KC_D,    KC_F,    KC_G,    KC_H,    KC_J,    KC_K,    KC_L,    KC_SCLN, KC_QUOT,            KC_ENT,           KC_END,
         KC_LSFT,           KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,    KC_N,    KC_M,    KC_COMM, KC_DOT,  KC_SLSH,            KC_RSFT, KC_UP,
         KC_LCTL,  KC_LOPT, KC_LCMD,                            KC_SPC,                             MO(_FN1), MO(_FN3), KC_RCTL, KC_LEFT, KC_DOWN, KC_RGHT),
 
     [WIN_BASE] = LAYOUT_ansi_67(
         KC_ESC,  KC_1,    KC_2,    KC_3,    KC_4,    KC_5,    KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    KC_MINS,  KC_EQL,    KC_BSPC,          KC_MUTE,
         KC_TAB,  KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,    KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,    KC_LBRC,  KC_RBRC,   KC_BSLS,          KC_DEL,
-        KC_CAPS, KC_A,    KC_S,    KC_D,    KC_F,    KC_G,    KC_H,    KC_J,    KC_K,    KC_L,    KC_SCLN, KC_QUOT,             KC_ENT,           KC_HOME,
+        TD(TD_CW), KC_A,  KC_S,    KC_D,    KC_F,    KC_G,    KC_H,    KC_J,    KC_K,    KC_L,    KC_SCLN, KC_QUOT,             KC_ENT,           KC_HOME,
         KC_LSFT,          KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,    KC_N,    KC_M,    KC_COMM, KC_DOT,  KC_SLSH,             KC_RSFT, KC_UP,
         KC_LCTL, KC_LGUI, KC_LALT,                            KC_SPC,                             KC_RALT, MO(_FN2), MO(_FN3),  KC_LEFT, KC_DOWN, KC_RGHT),
 
