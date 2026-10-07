@@ -64,5 +64,21 @@
 // by 3 different fingers have more timing spread than a 2-key combo.
 #define COMBO_TERM 60
 
+// Tree-drawing Unicode keys on FN2 (UC() codepoints, see keymap.c) send
+// Option+hex-digits, which macOS only interprets as Unicode input while the
+// "Unicode Hex Input" source (System Settings -> Keyboard -> Input Sources)
+// is the active one -- not something this define controls, just the mode
+// QMK targets once that source is selected on the host.
+#define UNICODE_SELECTED_MODES UNICODE_MODE_MACOS
+
+// quantum/unicode/unicode.c #defines both of these itself (#ifndef-guarded)
+// for its own internal use, but only within that one translation unit --
+// keymap.c's unicode_input_start()/_finish() override (see keymap.c) also
+// needs them, so they have to be defined somewhere both files see. Same
+// values as unicode.c's own defaults; naming them here just makes them
+// visible to keymap.c too.
+#define UNICODE_KEY_MAC KC_LEFT_ALT
+#define UNICODE_TYPE_DELAY 10
+
 // APPLE_FN's VID/PID spoof lives in users/jonnyjoya/config.h now (guarded by
 // #ifdef APPLE_FN_ENABLE, set in this keymap's rules.mk).

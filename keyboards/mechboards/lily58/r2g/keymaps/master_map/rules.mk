@@ -4,6 +4,7 @@ TAP_DANCE_ENABLE = yes
 VIA_ENABLE = yes
 COMBO_ENABLE = yes
 DEFERRED_EXEC_ENABLE = yes
+UNICODE_ENABLE = yes
 
 # Shared code (ripple/chevron RGB indicators) lives in users/jonnyjoya/,
 # not tied to this keymap's own name — see that folder's rules.mk.

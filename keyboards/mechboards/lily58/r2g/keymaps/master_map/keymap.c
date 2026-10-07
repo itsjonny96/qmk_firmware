@@ -474,6 +474,48 @@ void suspend_wakeup_init_user(void) {
   suspend_sync_send(false);
 }
 
+// AEROSPACE PASSTHROUGH FOR UNICODE INPUT
+// FN2's tree-drawing keys (Y/H/J/N, see FN2 layout comment below) send
+// Option+hex-digits -- macOS's own Unicode Hex Input mechanism, see
+// quantum/unicode/unicode.c. The AeroSpace window manager binds alt-1..6 and
+// alt-b/alt-c as global workspace-switch hotkeys, which claims those exact
+// hex digits before they ever reach a text field, breaking every one of
+// these characters (all 4 contain at least one of 2/5/1/4/B/C). AeroSpace's
+// hotkeys are plain Carbon RegisterEventHotKey registrations (soffes/HotKey
+// under the hood, not a catch-all CGEventTap) scoped per active binding
+// mode, so switching to a mode with zero alt-digit/alt-letter bindings
+// (~/dotfiles/aerospace/.aerospace.toml's [mode.unicode.binding]) genuinely
+// unregisters those combos for the duration -- not just "ignored", fully
+// unclaimed, so the OS treats Option+hex as an ordinary keystroke again.
+//
+// unicode_input_start()/unicode_input_finish() are __attribute__((weak)) in
+// unicode.c specifically so a keymap can replace them outright; this
+// override reproduces the default's mod-clearing/Option-hold behavior and
+// brackets it with an alt-shift-u tap (AeroSpace: mode unicode / mode main).
+// Runs once per UC() keypress (register_unicode() calls start() once,
+// sends every hex digit, then finish()) -- typing several of these keys in
+// a row round-trips the mode switch that many times, trivial overhead for
+// a deliberate keypress. [mode.unicode.binding]'s esc is a manual escape
+// hatch in case a macro ever gets interrupted mid-sequence.
+static uint8_t uc_saved_mods;
+
+void unicode_input_start(void) {
+  uc_saved_mods = get_mods();
+  clear_mods();
+  clear_weak_mods();
+  tap_code16(LSA(KC_U));           // AeroSpace: mode unicode
+  wait_ms(40);
+  register_code(UNICODE_KEY_MAC);  // hold Option
+  wait_ms(UNICODE_TYPE_DELAY);
+}
+
+void unicode_input_finish(void) {
+  unregister_code(UNICODE_KEY_MAC);
+  wait_ms(UNICODE_TYPE_DELAY);
+  tap_code16(LSA(KC_U));           // AeroSpace: mode main
+  set_mods(uc_saved_mods);
+}
+
 // KEYMAP
 // clang-format off
 
@@ -605,12 +647,32 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * PGUP sits at _BASE's PGDN/ENT(dly)-row extra key — the inverse of BASE's
  * own PGDN at the same physical position, so holding FN2 (left thumb space)
  * flips that one key from PGDN to PGUP instead of adding a new one.
+ *
+ * TREE-DRAWING UNICODE KEYS — Y/H/J/N positions send box-drawing characters
+ * for ASCII-tree-style diagrams: Y=│ (vertical, U+2502), H=├ (branch,
+ * U+251C), J=─ (horizontal, U+2500), N=└ (last branch, U+2514). Uses QMK's
+ * Basic Unicode input (UC(), UNICODE_ENABLE in rules.mk — covers up to
+ * U+7FFF, plenty for this). Requires macOS's "Unicode Hex Input" source
+ * (System Settings -> Keyboard -> Input Sources) to be added AND active —
+ * see UNICODE_SELECTED_MODES in config.h.
+ *
+ * AeroSpace collision (worked around, see AEROSPACE PASSTHROUGH FOR UNICODE
+ * INPUT above): the host's Option+hex-digit sequence would otherwise get
+ * eaten mid-stream by AeroSpace's alt-1..6/alt-b/alt-c workspace hotkeys —
+ * all 4 of these codepoints contain at least one of those digits. Fixed on
+ * both sides: the unicode_input_start()/_finish() override above brackets
+ * every one of these keypresses in an AeroSpace mode with no alt-digit
+ * bindings, so the hex sequence reaches the host completely unclaimed.
+ * Still worth testing against this keymap's other Option-heavy bindings
+ * (SELL/SELR, the Apple Fn combo) if more Unicode keys get added later —
+ * Unicode Hex Input itself can interfere with plain Option shortcuts
+ * elsewhere in macOS per Apple's own docs, independent of the AeroSpace fix.
  */
 [_FN2] = LAYOUT(
   KC_GRV,  KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,                     KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  _______,
-  _______, KC_F11,  KC_F12,  _______, U_UG_R,  _______,                   _______, _______, _______, _______, _______, _______,
-  _______, _______, _______, _______, _______, U_UG_G,                   _______, _______, _______, _______, _______, _______,
-  _______, _______, _______, _______, _______, U_UG_B, KC_PGUP, _______, _______, _______, _______, _______, CS_TOGGLE, _______,
+  _______, KC_F11,  KC_F12,  _______, U_UG_R,  _______,                   UC(0x2502), _______, _______, _______, _______, _______,
+  _______, _______, _______, _______, _______, U_UG_G,                   UC(0x251C), UC(0x2500), _______, _______, _______, _______,
+  _______, _______, _______, _______, _______, U_UG_B, KC_PGUP, _______, UC(0x2514), _______, _______, _______, CS_TOGGLE, _______,
                              _______, _______, _______, _______, U_SCREEN_TOGGLE, _______, _______, _______,
                              _______,                                                                _______
 ),
