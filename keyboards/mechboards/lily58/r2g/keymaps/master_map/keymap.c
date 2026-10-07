@@ -6,10 +6,12 @@
 #include "rgb_indicators.h"
 #include "apple_fn.h"
 #include "caps_word_dance.h"
+#include "cheatsheets/cheatsheet_qmk.h"
 
 enum tap_dance_index {
   TD_MINS_EQL,
   TD_CW,
+  TD_SELD,
 };
 
 enum custom_keycodes {
@@ -20,6 +22,7 @@ enum custom_keycodes {
   U_SCREEN_TOGGLE,
   U_FN_HOME,
   U_FN_END,
+  CS_TOGGLE,
 };
 
 // Tap = KC_MINS (-, shift → _), hold = KC_EQL (=, shift → +).
@@ -57,9 +60,21 @@ bool caps_word_press_user(uint16_t keycode) {
   return cw_dance_caps_word_press(keycode, TD(TD_CW));
 }
 
+// SELECT UP/DOWN DANCE — TD_SELD sits on _FN1 where PGDN used to (see FN1
+// layout below): tap = LSA(KC_DOWN), double tap = LSA(KC_UP) (Option+Shift
+// select-to-next/previous-paragraph). QMK's built-in tap_dance_pair fires
+// the 2nd-tap action the instant that second press lands, with no term wait
+// at all — so double-tap-for-up is exactly as snappy as physically
+// possible; only the single-tap (down) case waits out the tap term to
+// confirm no second tap is coming, an acceptable trade for an occasional
+// editing key rather than something typed in-flow. No caps_word_press_user
+// special-case needed the way TD_MINS_EQL has one above — LSA(KC_DOWN)/
+// LSA(KC_UP) aren't in that continue-list, so Caps Word ending when this key
+// fires is already the correct behavior, not a bug to work around.
 tap_dance_action_t tap_dance_actions[] = {
   [TD_MINS_EQL] = ACTION_TAP_DANCE_FN_ADVANCED(NULL, mins_eql_finished, mins_eql_reset),
   [TD_CW]       = ACTION_TAP_DANCE_FN_ADVANCED(cw_each_tap, cw_finished, NULL),
+  [TD_SELD]     = ACTION_TAP_DANCE_DOUBLE(LSA(KC_DOWN), LSA(KC_UP)),
 };
 
 // Underglow color at full brightness/peak — live-tweakable on the fly via
@@ -82,6 +97,18 @@ static uint32_t ent_delay_callback(uint32_t trigger_time, void *cb_arg) {
   register_code(KC_ENT);
   ent_delay_registered = true;
   ent_delay_token       = INVALID_DEFERRED_TOKEN;
+  // Caps Word never learns about this key on its own: process_record_kb (and
+  // so U_ENT_DELAY's own process_record_user case below, which always
+  // returns false to own the deferred-register timing) runs BEFORE
+  // process_caps_word in process_record_quantum()'s && chain (quantum.c), so
+  // returning false here short-circuits the chain and process_caps_word is
+  // never even called for this keycode -- caps_word_press_user()'s
+  // continue/break list (caps_word_dance.c) is simply never consulted.
+  // Breaking it manually right here, at the moment Enter actually sends
+  // (not on every tap -- a swallowed accidental tap below ENT_DELAY_MS never
+  // reaches this line at all), matches what a real Enter keypress would've
+  // done to Caps Word by default.
+  if (is_caps_word_on()) caps_word_off();
   return 0;
 }
 
@@ -93,6 +120,20 @@ static void screen_mode_sync_send(bool show_stock);
 // shared across boards now — see users/jonnyjoya/apple_fn.c.
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+  // CHEATSHEET — CS_TOGGLE only ever enters (see cs_qmk_enter()'s comment
+  // for why it can't double as the exit key); once active, every other key
+  // is swallowed and fed to the cheatsheet's own state machine instead of
+  // whatever it would normally do. Checked first so nothing below ever
+  // fires while browsing.
+  if (keycode == CS_TOGGLE) {
+    if (record->event.pressed) cs_qmk_enter();
+    return false;
+  }
+  if (cs_qmk_active()) {
+    cs_qmk_key(keycode, record);
+    return false;
+  }
+
   switch (keycode) {
     case U_ENT_DELAY:
       if (record->event.pressed) {
@@ -279,6 +320,7 @@ void keyboard_post_init_user(void) {
   transaction_register_rpc(RPC_ID_USER_SUSPEND_SYNC, suspend_sync_slave_handler);
   transaction_register_rpc(RPC_ID_USER_SCREEN_MODE_SYNC, screen_mode_sync_slave_handler);
   display_custom_init();
+  cs_qmk_post_init();
 }
 
 // IDLE SUSPEND — real USB suspend detection (suspend_power_down_user() below)
@@ -444,7 +486,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * | Tab  |   Q  |   W  |   E  |   R  |   T  |                    |   Y  |   U  |   I  |   O  |   P  |  \   |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
  * |CW_TOG|   A  |   S  |   D  |   F  |   G  |-------.    ,-------|   H  |   J  |   K  |   L  |   ;  |  '   |
- * |------+------+------+------+------+------| PGUP  |    |ENT(dly)------+------+------+------+------+------|
+ * |------+------+------+------+------+------| PGDN  |    |ENT(dly)------+------+------+------+------+------|
  * |[/LSft|   Z  |   X  |   C  |   V  |   B  |-------|    |-------|   N  |   M  |   ,  |   .  |   /  |]/RSft|
  * `-----------------------------------------/       /     \      \-----------------------------------------'
  *                   | LCTL | LALT | LGUI | /Space  /       \Space \  |RAlt  |BackSP| RCTL |
@@ -462,13 +504,18 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * [/LSft, ]/RSft: space-cadet-style shifts — tap alone sends [ / ], held (or
  * combined with typing) is Shift. See the HOLD-ON-OTHER-KEY-PRESS comment
  * above for the tap-hold tuning and how holding one and tapping the other
- * gives { / } for free — PGUP/ENT(dly) no longer special-case Shift.
+ * gives { / } for free — PGDN/ENT(dly) no longer special-case Shift.
+ *
+ * PGDN/PGUP live on this one physical position across two layers: BASE
+ * (here) sends PGDN, FN2 (held via the left thumb) sends PGUP instead — see
+ * FN2's own comment below. FN1's copy of this same position used to be
+ * PGDN; it's now LSA(KC_DOWN) (Option+Shift+Down), see FN1 below.
  */
  [_BASE] = LAYOUT(
   QK_GESC,  KC_1,   KC_2,    KC_3,    KC_4,    KC_5,                     KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    TD(TD_MINS_EQL),
   KC_TAB,   KC_Q,   KC_W,    KC_E,    KC_R,    KC_T,                     KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,    KC_BSLS,
   TD(TD_CW), KC_A,  KC_S,    KC_D,    KC_F,    KC_G,                     KC_H,    KC_J,    KC_K,    KC_L,    KC_SCLN, KC_QUOT,
-  MT(MOD_LSFT, KC_LBRC), KC_Z, KC_X, KC_C, KC_V, KC_B, KC_PGUP, U_ENT_DELAY, KC_N, KC_M, KC_COMM, KC_DOT, KC_SLSH, MT(MOD_RSFT, KC_RBRC),
+  MT(MOD_LSFT, KC_LBRC), KC_Z, KC_X, KC_C, KC_V, KC_B, KC_PGDN, U_ENT_DELAY, KC_N, KC_M, KC_COMM, KC_DOT, KC_SLSH, MT(MOD_RSFT, KC_RBRC),
                   KC_LCTL, KC_LALT, KC_LGUI, LT(_FN2, KC_SPC), LT(_FN1, KC_SPC), KC_RALT, KC_BSPC, KC_RCTL,
                   //Left Encoder Press                                                  Right Encoder Press
                   KC_MUTE,                                                                         KC_MPLY
@@ -481,7 +528,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |      |      |  Up  |      |      |      |                    |      |      |      |      | MPLY | VOL- |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
  * |      | Left | Down |Right |      |      |-------.    ,-------|      |      |      |      |      |      |
- * |------+------+------+------+------+------| PGDN  |    |       |------+------+------+------+------+------|
+ * |------+------+------+------+------+------| SELD  |    |       |------+------+------+------+------+------|
  * | PREV | HUE- | SAT- | VAL- |      |      |-------|    |-------|RGBTOG| NEXT | HUE+ | SAT+ | VAL+ |      |
  * `-----------------------------------------/       /     \      \-----------------------------------------'
  *                   |FN_HOME|FN_END|      | /      /       \      \  |      |BackSP|      |
@@ -498,6 +545,15 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * left/right shortcut. QMK sends held mods + tap as a single keycode, so no
  * custom macro code is needed for this.
  *
+ * SELD sits where PGDN used to (_BASE's PGDN/ENT(dly)-row extra key) —
+ * TD(TD_SELD): tap = LSA(KC_DOWN), double tap = LSA(KC_UP), the same
+ * Option+Shift treatment as SELL/SELR but Down/Up instead of Left/Right
+ * (macOS select-to-next/previous-paragraph in most Cocoa text views). See
+ * the SELECT UP/DOWN DANCE comment above tap_dance_actions[] for why double
+ * tap needs no special latency handling. PGDN itself moved to _BASE
+ * directly; its old FN1 slot was free, so this is a net-new binding, not a
+ * replacement of something still in use elsewhere.
+ *
  * Traditional Caps Lock used to live here (KC_CAPS) — it's now reached by
  * holding _BASE's CW_TOG (TD_CW) instead, see CAPS WORD DANCE above, so this
  * position is transparent (falls through to _BASE's TD(TD_CW) while FN1 is held).
@@ -506,7 +562,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   KC_GRV,  KC_BRID, KC_BRIU, _______, LSA(KC_LEFT), LSA(KC_RIGHT),         _______, _______, _______, KC_MPRV, KC_MNXT, KC_VOLU,
   _______, _______, KC_UP,   _______, _______, _______,                   _______, _______, _______, _______, KC_MPLY, KC_VOLD,
   _______, KC_LEFT, KC_DOWN, KC_RGHT, _______, _______,                   _______, _______, _______, _______, _______, _______,
-  RM_PREV, RM_HUED, RM_SATD, RM_VALD, _______, _______, KC_PGDN, _______, RM_TOGG, RM_NEXT, RM_HUEU, RM_SATU, RM_VALU, _______,
+  RM_PREV, RM_HUED, RM_SATD, RM_VALD, _______, _______, TD(TD_SELD), _______, RM_TOGG, RM_NEXT, RM_HUEU, RM_SATU, RM_VALU, _______,
                     U_FN_HOME, U_FN_END, _______, _______, _______, _______, _______, _______,
                              _______,                                                                _______
 ),
@@ -518,7 +574,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |      | F11  | F12  |      | UG_R |      |                    |      |      |      |      |      |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
  * |      |      |      |      |      | UG_G |-------.    ,-------|      |      |      |      |      |      |
- * |------+------+------+------+------+------|       |    |       |------+------+------+------+------+------|
+ * |------+------+------+------+------+------| PGUP  |    |       |------+------+------+------+------+------|
  * |      |      |      |      |      | UG_B |-------|    |-------|      |      |      |      |      |      |
  * `-----------------------------------------/       /     \      \-----------------------------------------'
  *                   |      |      |      | /SCRTOG /       \      \  |      |      |      |
@@ -540,14 +596,44 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * or momentarily entering FN1 — see display_custom_set_stock_ui() in
  * display_custom.c. Holding right space alone (FN2 not held) is unaffected;
  * this only fires from underneath an active FN2 hold.
+ *
+ * CS_TOGGLE sits at the `/` position (right hand, was transparent -> BASE's
+ * KC_SLSH) — FN2 + / enters the on-board cheatsheet browser. See
+ * cheatsheets/ for the feature itself and the _CHEAT layer below for what
+ * takes over the keyboard while it's active.
+ *
+ * PGUP sits at _BASE's PGDN/ENT(dly)-row extra key — the inverse of BASE's
+ * own PGDN at the same physical position, so holding FN2 (left thumb space)
+ * flips that one key from PGDN to PGUP instead of adding a new one.
  */
 [_FN2] = LAYOUT(
   KC_GRV,  KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,                     KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  _______,
   _______, KC_F11,  KC_F12,  _______, U_UG_R,  _______,                   _______, _______, _______, _______, _______, _______,
   _______, _______, _______, _______, _______, U_UG_G,                   _______, _______, _______, _______, _______, _______,
-  _______, _______, _______, _______, _______, U_UG_B, _______, _______, _______, _______, _______, _______, _______, _______,
+  _______, _______, _______, _______, _______, U_UG_B, KC_PGUP, _______, _______, _______, _______, _______, CS_TOGGLE, _______,
                              _______, _______, _______, _______, U_SCREEN_TOGGLE, _______, _______, _______,
                              _______,                                                                _______
+),
+
+/* CHEAT — on-board cheatsheet browser. Every position is a plain keycode
+ * (never a mod-tap/layer-tap/tap-dance/combo target) so the whole layer is
+ * inert as far as QMK's own key-processing is concerned; process_record_user
+ * intercepts every one of these before it would otherwise register, feeds it
+ * to the cheatsheet's own hjkl/search state machine (cheatsheets/), and
+ * never lets it reach the host. KC_NO everywhere not needed for that state
+ * machine (see cheatsheets/cheatsheet_qmk.c's translate_key()).
+ *
+ * KC_LSFT on the left-GUI thumb slot exists for exactly one reason: SEARCH
+ * mode's Shift+Tab (previous result) needs a real Shift key to hold, and
+ * this layer had none. Tab alone (next result) was already reachable.
+ */
+[_CHEAT] = LAYOUT(
+  KC_ESC,  KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                      KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    KC_MINS,
+  KC_TAB,  KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                      KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,    KC_BSLS,
+  KC_NO,   KC_A,    KC_S,    KC_D,    KC_F,    KC_G,                      KC_H,    KC_J,    KC_K,    KC_L,    KC_SCLN, KC_QUOT,
+  KC_LBRC, KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,    KC_NO,   KC_ENT,  KC_N,    KC_M,    KC_COMM, KC_DOT,  KC_SLSH, KC_RBRC,
+                             KC_LCTL, KC_NO,   KC_LSFT, KC_SPC,  KC_SPC,  KC_NO,   KC_BSPC, KC_NO,
+                             KC_NO,                                                                  KC_NO
 )
 };
 
@@ -578,6 +664,7 @@ const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
     [_BASE] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_MPRV, KC_MNXT) },
     [_FN1]  = { ENCODER_CCW_CW(KC_TRNS, KC_TRNS), ENCODER_CCW_CW(KC_TRNS, KC_TRNS) },
     [_FN2]  = { ENCODER_CCW_CW(KC_TRNS, KC_TRNS), ENCODER_CCW_CW(KC_TRNS, KC_TRNS) },
+    [_CHEAT] = { ENCODER_CCW_CW(KC_NO, KC_NO), ENCODER_CCW_CW(KC_NO, KC_NO) },
 };
 #endif
 // clang-format on

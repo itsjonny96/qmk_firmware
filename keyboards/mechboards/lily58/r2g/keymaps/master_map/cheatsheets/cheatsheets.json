@@ -1,0 +1,5790 @@
+{
+  "schema": 1,
+  "title": "Cheatsheets",
+  "modifiers": {
+    "cmd": "⌘",
+    "ctrl": "⌃",
+    "alt": "⌥",
+    "opt": "⌥",
+    "shift": "⇧",
+    "FN1": "FN1",
+    "FN2": "FN2",
+    "globe": "FN"
+  },
+  "keynames": {
+    "enter": "⏎",
+    "esc": "⎋",
+    "tab": "⇥",
+    "backspace": "⌫",
+    "space": "␣",
+    "up": "↑",
+    "down": "↓",
+    "left": "←",
+    "right": "→",
+    "pgup": "⇞",
+    "pgdn": "⇟",
+    "delete": "⌦"
+  },
+  "tree": [
+    {
+      "name": "Terminal",
+      "aliases": [
+        "term",
+        "cli",
+        "shell",
+        "tui"
+      ],
+      "children": [
+        {
+          "name": "tmux",
+          "aliases": [
+            "mux",
+            "terminal multiplexer"
+          ],
+          "vars": {
+            "P": "opt+d"
+          },
+          "source": "tmux.png (phoenixNAP tmux Command Cheat Sheet), tmux (swap windows).png, ~/dotfiles/tmux/.tmux.conf",
+          "desc": "Prefix remapped to Option+D (stock is Ctrl+B) in ~/dotfiles/tmux/.tmux.conf",
+          "children": [
+            {
+              "name": "Sessions",
+              "children": [
+                {
+                  "literal": "tmux",
+                  "title": "Start a new session",
+                  "keywords": [
+                    "create",
+                    "begin"
+                  ]
+                },
+                {
+                  "literal": "tmux new -s [name]",
+                  "title": "New named session",
+                  "desc": "Create a new session with a specific name",
+                  "keywords": [
+                    "create"
+                  ]
+                },
+                {
+                  "literal": "tmux attach",
+                  "title": "Re-attach latest session",
+                  "desc": "Re-attach to the latest active session",
+                  "keywords": [
+                    "reconnect",
+                    "resume"
+                  ],
+                  "aliases": [
+                    "a"
+                  ]
+                },
+                {
+                  "literal": "tmux detach",
+                  "title": "Detach from session",
+                  "desc": "Disconnect from a session, but keep it running",
+                  "keywords": [
+                    "disconnect",
+                    "leave"
+                  ]
+                },
+                {
+                  "literal": "tmux attach -t [name]",
+                  "title": "Attach named session",
+                  "desc": "Attach to session with a specific name. Also: tmux -a -t [name]",
+                  "keywords": [
+                    "reconnect"
+                  ]
+                },
+                {
+                  "literal": "tmux switch -t [name]",
+                  "title": "Switch session",
+                  "desc": "Switch to a different session",
+                  "keywords": [
+                    "change"
+                  ]
+                },
+                {
+                  "literal": "tmux ls",
+                  "title": "List sessions",
+                  "desc": "List all active sessions. Also: tmux list-sessions",
+                  "keywords": [
+                    "show"
+                  ]
+                },
+                {
+                  "literal": "tmux rename-session -t [old] [new]",
+                  "title": "Rename session",
+                  "desc": "Rename an existing session",
+                  "keywords": [
+                    "name"
+                  ]
+                },
+                {
+                  "literal": "tmux kill-session -a",
+                  "title": "Kill all other sessions",
+                  "desc": "Terminate all sessions but the current one",
+                  "keywords": [
+                    "close",
+                    "terminate"
+                  ]
+                },
+                {
+                  "literal": "tmux kill-session -t [name]",
+                  "title": "Kill named session",
+                  "desc": "Terminate a specific session",
+                  "keywords": [
+                    "close",
+                    "terminate"
+                  ]
+                },
+                {
+                  "literal": "tmux kill-session -a -t [name]",
+                  "title": "Kill all except named",
+                  "desc": "Terminate all sessions except the specified one",
+                  "keywords": [
+                    "close",
+                    "terminate"
+                  ]
+                },
+                {
+                  "literal": "tmux kill-server",
+                  "title": "Kill server",
+                  "desc": "Terminate the server, ending all sessions, windows, and panes",
+                  "keywords": [
+                    "close",
+                    "quit",
+                    "terminate"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Windows",
+              "children": [
+                {
+                  "keys": "$P c",
+                  "title": "New window",
+                  "desc": "Create a new window",
+                  "keywords": [
+                    "create",
+                    "open",
+                    "tab"
+                  ]
+                },
+                {
+                  "keys": "$P ,",
+                  "title": "Rename window",
+                  "desc": "Rename the current window",
+                  "keywords": [
+                    "name",
+                    "title"
+                  ]
+                },
+                {
+                  "keys": "$P w",
+                  "title": "List windows",
+                  "desc": "List all windows",
+                  "keywords": [
+                    "show",
+                    "choose"
+                  ]
+                },
+                {
+                  "keys": "$P &",
+                  "title": "Kill window",
+                  "desc": "Kill the current window",
+                  "keywords": [
+                    "close",
+                    "delete"
+                  ]
+                },
+                {
+                  "keys": "$P n",
+                  "title": "Next window",
+                  "desc": "Switch to the next window"
+                },
+                {
+                  "keys": "$P p",
+                  "title": "Previous window",
+                  "desc": "Switch to the previous window",
+                  "keywords": [
+                    "prev"
+                  ]
+                },
+                {
+                  "keys": "$P l",
+                  "title": "Last window",
+                  "desc": "Open the last (most recently used) window",
+                  "keywords": [
+                    "toggle",
+                    "recent"
+                  ]
+                },
+                {
+                  "keys": "$P 0-9",
+                  "title": "Window by number",
+                  "desc": "Switch to a specific numbered window",
+                  "keywords": [
+                    "select",
+                    "index"
+                  ]
+                },
+                {
+                  "keys": "$P d",
+                  "title": "Detach session",
+                  "desc": "Detach from the current session",
+                  "keywords": [
+                    "disconnect",
+                    "leave"
+                  ]
+                },
+                {
+                  "literal": "tmux select-window -t [name]",
+                  "title": "Select window by name",
+                  "desc": "Select a specific window by its index or name"
+                },
+                {
+                  "literal": "tmux rename-window [new]",
+                  "title": "Rename window (cmd)",
+                  "desc": "Rename the current window from the command line"
+                }
+              ]
+            },
+            {
+              "name": "Panes",
+              "children": [
+                {
+                  "keys": "$P %",
+                  "title": "Split vertically",
+                  "desc": "Split the current pane vertically (side by side)",
+                  "keywords": [
+                    "vsplit",
+                    "column"
+                  ]
+                },
+                {
+                  "keys": "$P \"",
+                  "title": "Split horizontally",
+                  "desc": "Split the current pane horizontally (stacked)",
+                  "keywords": [
+                    "hsplit",
+                    "row"
+                  ]
+                },
+                {
+                  "keys": "$P x",
+                  "title": "Close pane",
+                  "desc": "Close the current pane",
+                  "keywords": [
+                    "kill",
+                    "delete"
+                  ]
+                },
+                {
+                  "keys": "$P h",
+                  "title": "Select pane left",
+                  "desc": "Custom bind (bind -r h select-pane -L) in ~/dotfiles/tmux/.tmux.conf, repeatable within repeat-time",
+                  "keywords": [
+                    "focus",
+                    "navigate",
+                    "vim"
+                  ]
+                },
+                {
+                  "keys": "$P j",
+                  "title": "Select pane down",
+                  "desc": "Custom bind (bind -r j select-pane -D) in ~/dotfiles/tmux/.tmux.conf, repeatable within repeat-time",
+                  "keywords": [
+                    "focus",
+                    "navigate",
+                    "vim"
+                  ]
+                },
+                {
+                  "keys": "$P k",
+                  "title": "Select pane up",
+                  "desc": "Custom bind (bind -r k select-pane -U) in ~/dotfiles/tmux/.tmux.conf, repeatable within repeat-time",
+                  "keywords": [
+                    "focus",
+                    "navigate",
+                    "vim"
+                  ]
+                },
+                {
+                  "keys": "$P l",
+                  "title": "Select pane right",
+                  "desc": "Custom bind (bind -r l select-pane -R) in ~/dotfiles/tmux/.tmux.conf, repeatable within repeat-time",
+                  "keywords": [
+                    "focus",
+                    "navigate",
+                    "vim"
+                  ]
+                },
+                {
+                  "keys": "$P o",
+                  "title": "Open next meeting URL",
+                  "desc": "Custom bind in ~/dotfiles/tmux/.tmux.conf — overrides stock tmux's prefix+o (cycle pane focus). Opens the URL set by the tmux2k calendar plugin",
+                  "keywords": [
+                    "calendar",
+                    "meeting",
+                    "browser"
+                  ]
+                },
+                {
+                  "keys": "$P z",
+                  "title": "Zoom pane",
+                  "desc": "Toggle pane zoom (make pane full screen)",
+                  "keywords": [
+                    "maximize",
+                    "fullscreen",
+                    "toggle"
+                  ]
+                },
+                {
+                  "keys": "$P ;",
+                  "title": "Last pane",
+                  "desc": "Toggle between the last two active panes",
+                  "keywords": [
+                    "previous",
+                    "toggle"
+                  ]
+                },
+                {
+                  "keys": "$P {",
+                  "title": "Move pane left",
+                  "desc": "Move the current pane left",
+                  "keywords": [
+                    "swap"
+                  ]
+                },
+                {
+                  "keys": "$P }",
+                  "title": "Move pane right",
+                  "desc": "Move the current pane right",
+                  "keywords": [
+                    "swap"
+                  ]
+                },
+                {
+                  "keys": "$P space",
+                  "title": "Cycle layouts",
+                  "desc": "Toggle through different pane layouts",
+                  "keywords": [
+                    "arrange"
+                  ]
+                },
+                {
+                  "keys": "$P !",
+                  "title": "Pane to window",
+                  "desc": "Convert the current pane into a window",
+                  "keywords": [
+                    "break",
+                    "convert"
+                  ]
+                },
+                {
+                  "literal": "exit",
+                  "title": "Close pane (shell)",
+                  "desc": "Close the selected pane by exiting its shell (also ctrl+d)",
+                  "keywords": [
+                    "kill",
+                    "quit"
+                  ]
+                },
+                {
+                  "keys": "$P q",
+                  "title": "Show pane numbers",
+                  "desc": "Display pane number / ID for each pane",
+                  "keywords": [
+                    "index",
+                    "indices",
+                    "id"
+                  ]
+                },
+                {
+                  "keys": "$P :",
+                  "title": "Command mode",
+                  "desc": "Enter tmux command mode (prompt)",
+                  "keywords": [
+                    "prompt",
+                    "colon"
+                  ]
+                },
+                {
+                  "keys": "$P up",
+                  "title": "Increase pane height",
+                  "keywords": [
+                    "resize",
+                    "taller"
+                  ]
+                },
+                {
+                  "keys": "$P down",
+                  "title": "Decrease pane height",
+                  "keywords": [
+                    "resize",
+                    "shorter"
+                  ]
+                },
+                {
+                  "keys": "$P left",
+                  "title": "Increase pane width",
+                  "keywords": [
+                    "resize",
+                    "wider"
+                  ]
+                },
+                {
+                  "keys": "$P right",
+                  "title": "Decrease pane width",
+                  "keywords": [
+                    "resize",
+                    "narrower"
+                  ]
+                },
+                {
+                  "literal": ":swap-pane -s [src] -t [dst]",
+                  "title": "Swap two panes",
+                  "desc": "Prefix then : then swap-pane. e.g. :swap-pane -s 1 -t 2 swaps pane 1 with pane 2. Use prefix q to view indices first",
+                  "keywords": [
+                    "exchange",
+                    "move",
+                    "reorder"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Copy Mode",
+              "children": [
+                {
+                  "keys": "$P [",
+                  "title": "Enter copy mode",
+                  "keywords": [
+                    "scroll",
+                    "select",
+                    "vi"
+                  ]
+                },
+                {
+                  "keys": "q",
+                  "title": "Exit copy mode",
+                  "keywords": [
+                    "quit",
+                    "leave"
+                  ]
+                },
+                {
+                  "keys": "enter",
+                  "title": "Copy selection",
+                  "desc": "Copy the selected text",
+                  "keywords": [
+                    "yank"
+                  ]
+                },
+                {
+                  "keys": "y",
+                  "title": "Copy selection to macOS clipboard",
+                  "desc": "Custom bind (copy-pipe-and-cancel \"pbcopy\") in ~/dotfiles/tmux/.tmux.conf — unlike plain Enter, this also pipes the text to pbcopy so it's on the real macOS clipboard",
+                  "keywords": [
+                    "yank",
+                    "pbcopy",
+                    "clipboard"
+                  ]
+                },
+                {
+                  "keys": "space",
+                  "title": "Start selection",
+                  "desc": "Start text selection in copy mode",
+                  "keywords": [
+                    "visual",
+                    "mark"
+                  ]
+                },
+                {
+                  "keys": "v",
+                  "title": "Start selection (character)",
+                  "desc": "begin-selection, vim-style — same as space",
+                  "keywords": [
+                    "visual",
+                    "mark",
+                    "vim"
+                  ]
+                },
+                {
+                  "keys": "V",
+                  "title": "Start selection (line)",
+                  "desc": "select-line, vim-style visual-line",
+                  "keywords": [
+                    "visual",
+                    "mark",
+                    "vim",
+                    "line"
+                  ]
+                },
+                {
+                  "keys": "esc",
+                  "title": "Clear selection and exit",
+                  "desc": "Clear the selected text and exit copy mode",
+                  "keywords": [
+                    "cancel"
+                  ]
+                },
+                {
+                  "keys": "h",
+                  "title": "Cursor left"
+                },
+                {
+                  "keys": "j",
+                  "title": "Cursor down"
+                },
+                {
+                  "keys": "k",
+                  "title": "Cursor up"
+                },
+                {
+                  "keys": "l",
+                  "title": "Cursor right"
+                },
+                {
+                  "keys": "w",
+                  "title": "Word forward",
+                  "desc": "Move the cursor one word forward"
+                },
+                {
+                  "keys": "b",
+                  "title": "Word backward",
+                  "desc": "Move the cursor one word backward"
+                },
+                {
+                  "keys": "$P ]",
+                  "title": "Paste buffer",
+                  "desc": "Paste the copied text",
+                  "keywords": [
+                    "put"
+                  ]
+                },
+                {
+                  "keys": "ctrl+u",
+                  "title": "Scroll up half page"
+                },
+                {
+                  "keys": "ctrl+d",
+                  "title": "Scroll down half page"
+                },
+                {
+                  "keys": "pgup",
+                  "title": "Scroll up full page",
+                  "keywords": [
+                    "page up"
+                  ]
+                },
+                {
+                  "keys": "pgdn",
+                  "title": "Scroll down full page",
+                  "keywords": [
+                    "page down"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Cmd Mode",
+              "desc": "Commands typed after prefix :",
+              "children": [
+                {
+                  "literal": "resize-pane -D",
+                  "title": "Resize pane down",
+                  "desc": "Move the boundary line for the pane downward"
+                },
+                {
+                  "literal": "resize-pane -U",
+                  "title": "Resize pane up",
+                  "desc": "Move the boundary line for the pane upward"
+                },
+                {
+                  "literal": "resize-pane -R",
+                  "title": "Resize pane right",
+                  "desc": "Move the boundary line for the pane right"
+                },
+                {
+                  "literal": "resize-pane -U 10",
+                  "title": "Resize pane up 10",
+                  "desc": "Move the boundary line up 10 cells"
+                },
+                {
+                  "literal": "resize-pane -t 2 -R 5",
+                  "title": "Resize pane 2 right 5",
+                  "desc": "Move the boundary line of pane number 2 five cells to the right"
+                },
+                {
+                  "literal": "resize-pane -Z",
+                  "title": "Maximize pane",
+                  "desc": "Maximize the pane to full screen. Run again to restore",
+                  "keywords": [
+                    "zoom",
+                    "fullscreen"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Config",
+              "aliases": [
+                "tmux.conf",
+                "config"
+              ],
+              "children": [
+                {
+                  "literal": "set-option -g prefix C-a",
+                  "title": "Prefix to ctrl+a",
+                  "desc": "Changes the default ctrl+b prefix to ctrl+a. Pair with: unbind C-b; bind C-a send-prefix",
+                  "keywords": [
+                    "remap",
+                    "leader"
+                  ]
+                },
+                {
+                  "literal": "bind h split-window -h",
+                  "title": "Remap horizontal split",
+                  "desc": "unbind % then bind h split-window -h. Remaps the horizontal split to prefix h"
+                },
+                {
+                  "literal": "bind v split-window -v",
+                  "title": "Remap vertical split",
+                  "desc": "unbind '\"' then bind v split-window -v. Remaps the vertical split to prefix v"
+                },
+                {
+                  "literal": "set -g status-bg blue",
+                  "title": "Status bar colors",
+                  "desc": "set -g status-bg blue; set -g status-fg black. Status bar background blue, foreground black",
+                  "keywords": [
+                    "theme",
+                    "color"
+                  ]
+                },
+                {
+                  "literal": "setw -g monitor-activity on",
+                  "title": "Activity notifications",
+                  "desc": "setw -g monitor-activity on; setw -g visual-activity on. Enables visual notifications for activity in windows",
+                  "keywords": [
+                    "alert",
+                    "bell"
+                  ]
+                },
+                {
+                  "literal": "set -g base-index 1",
+                  "title": "Windows start at 1",
+                  "desc": "Starts window numbering at 1 instead of 0",
+                  "keywords": [
+                    "numbering",
+                    "index"
+                  ]
+                },
+                {
+                  "literal": "set -g pane-base-index 1",
+                  "title": "Panes start at 1",
+                  "desc": "Starts pane numbering at 1 instead of 0",
+                  "keywords": [
+                    "numbering",
+                    "index"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "fzf",
+          "aliases": [
+            "fuzzy finder"
+          ],
+          "source": "fzf.png",
+          "children": [
+            {
+              "keys": "ctrl+r",
+              "title": "Fuzzy search command history",
+              "keywords": [
+                "history",
+                "previous",
+                "recall"
+              ],
+              "source": "fzf --zsh (built-in)"
+            },
+            {
+              "keys": "ctrl+t",
+              "title": "Fuzzy search files",
+              "desc": "Insert selected path at the cursor",
+              "keywords": [
+                "file",
+                "path",
+                "insert"
+              ],
+              "source": "fzf --zsh (built-in)"
+            },
+            {
+              "keys": "alt+c",
+              "title": "Fuzzy cd into directory",
+              "keywords": [
+                "directory",
+                "folder",
+                "change"
+              ],
+              "source": "fzf --zsh (built-in)"
+            },
+            {
+              "literal": "inv",
+              "title": "Open file in nvim via fzf",
+              "desc": "fzf with bat preview, opens selection in nvim",
+              "keywords": [
+                "edit",
+                "preview",
+                "bat"
+              ],
+              "source": ".zshrc alias"
+            }
+          ]
+        },
+        {
+          "name": "yazi",
+          "aliases": [
+            "file manager",
+            "files"
+          ],
+          "source": "Yazi.png",
+          "children": [
+            {
+              "name": "Nav",
+              "children": [
+                {
+                  "keys": "k",
+                  "title": "Cursor up",
+                  "desc": "Also: Up arrow",
+                  "keywords": [
+                    "up",
+                    "move"
+                  ]
+                },
+                {
+                  "keys": "j",
+                  "title": "Cursor down",
+                  "desc": "Also: Down arrow",
+                  "keywords": [
+                    "down",
+                    "move"
+                  ]
+                },
+                {
+                  "keys": "l",
+                  "title": "Enter hovered directory",
+                  "desc": "Also: Right arrow",
+                  "keywords": [
+                    "right",
+                    "open",
+                    "into"
+                  ]
+                },
+                {
+                  "keys": "h",
+                  "title": "Go to parent directory",
+                  "desc": "Leave the current directory and into its parent. Also: Left arrow",
+                  "keywords": [
+                    "left",
+                    "back",
+                    "up"
+                  ]
+                },
+                {
+                  "keys": "K",
+                  "title": "Preview seek up 5",
+                  "desc": "Seek up 5 units in the preview",
+                  "keywords": [
+                    "scroll",
+                    "preview"
+                  ]
+                },
+                {
+                  "keys": "J",
+                  "title": "Preview seek down 5",
+                  "desc": "Seek down 5 units in the preview",
+                  "keywords": [
+                    "scroll",
+                    "preview"
+                  ]
+                },
+                {
+                  "keys": "g g",
+                  "title": "Cursor to top",
+                  "keywords": [
+                    "first",
+                    "start"
+                  ]
+                },
+                {
+                  "keys": "G",
+                  "title": "Cursor to bottom",
+                  "keywords": [
+                    "last",
+                    "end"
+                  ]
+                },
+                {
+                  "keys": "z",
+                  "title": "Jump with zoxide",
+                  "desc": "Jump to a directory using zoxide",
+                  "keywords": [
+                    "cd",
+                    "directory",
+                    "recent"
+                  ]
+                },
+                {
+                  "keys": "Z",
+                  "title": "Jump with fzf",
+                  "desc": "Jump to a directory or reveal a file using fzf",
+                  "keywords": [
+                    "fuzzy",
+                    "find",
+                    "reveal"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "File Ops",
+              "aliases": [
+                "files"
+              ],
+              "children": [
+                {
+                  "keys": "o",
+                  "title": "Open selected files",
+                  "keywords": [
+                    "launch"
+                  ],
+                  "desc": "Also: Enter"
+                },
+                {
+                  "keys": "O",
+                  "title": "Open interactively",
+                  "desc": "Open selected files interactively (choose opener). Also: Shift+Enter (some terminals don't support it yet)",
+                  "keywords": [
+                    "open with",
+                    "chooser"
+                  ]
+                },
+                {
+                  "keys": "tab",
+                  "title": "Show file information",
+                  "keywords": [
+                    "info",
+                    "details",
+                    "stat"
+                  ]
+                },
+                {
+                  "keys": "y",
+                  "title": "Yank (copy) files",
+                  "desc": "Yank selected files (copy)",
+                  "keywords": [
+                    "copy"
+                  ]
+                },
+                {
+                  "keys": "x",
+                  "title": "Yank (cut) files",
+                  "desc": "Yank selected files (cut)",
+                  "keywords": [
+                    "cut",
+                    "move"
+                  ]
+                },
+                {
+                  "keys": "p",
+                  "title": "Paste yanked files",
+                  "keywords": [
+                    "put"
+                  ]
+                },
+                {
+                  "keys": "P",
+                  "title": "Paste and overwrite",
+                  "desc": "Paste yanked files (overwrite if the destination exists)",
+                  "keywords": [
+                    "force",
+                    "replace"
+                  ]
+                },
+                {
+                  "keys": "Y",
+                  "title": "Cancel yank",
+                  "desc": "Cancel the yank status. Also: X",
+                  "keywords": [
+                    "unyank",
+                    "clear"
+                  ]
+                },
+                {
+                  "keys": "d",
+                  "title": "Trash selected files",
+                  "keywords": [
+                    "delete",
+                    "remove"
+                  ]
+                },
+                {
+                  "keys": "D",
+                  "title": "Permanently delete",
+                  "desc": "Permanently delete selected files",
+                  "keywords": [
+                    "remove",
+                    "rm"
+                  ]
+                },
+                {
+                  "keys": "a",
+                  "title": "Create file or directory",
+                  "desc": "Create a file (end the name with / for directories)",
+                  "keywords": [
+                    "new",
+                    "mkdir",
+                    "touch",
+                    "add"
+                  ]
+                },
+                {
+                  "keys": "r",
+                  "title": "Rename selected file(s)",
+                  "keywords": [
+                    "move",
+                    "mv"
+                  ]
+                },
+                {
+                  "keys": ".",
+                  "title": "Toggle hidden files",
+                  "desc": "Toggle the visibility of hidden files",
+                  "keywords": [
+                    "dotfiles",
+                    "show"
+                  ]
+                },
+                {
+                  "keys": ";",
+                  "title": "Run shell command",
+                  "keywords": [
+                    "shell",
+                    "exec"
+                  ]
+                },
+                {
+                  "keys": ":",
+                  "title": "Run shell command (blocking)",
+                  "desc": "Run a shell command and block until it finishes",
+                  "keywords": [
+                    "shell",
+                    "exec",
+                    "wait"
+                  ]
+                },
+                {
+                  "keys": "-",
+                  "title": "Symlink absolute path",
+                  "desc": "Symlink the absolute path of yanked files",
+                  "keywords": [
+                    "link",
+                    "ln"
+                  ]
+                },
+                {
+                  "keys": "_",
+                  "title": "Symlink relative path",
+                  "desc": "Symlink the relative path of yanked files",
+                  "keywords": [
+                    "link",
+                    "ln"
+                  ]
+                },
+                {
+                  "keys": "ctrl+-",
+                  "title": "Hardlink yanked files",
+                  "keywords": [
+                    "link",
+                    "ln"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Selection",
+              "children": [
+                {
+                  "keys": "space",
+                  "title": "Toggle selection",
+                  "desc": "Toggle selection of hovered file/directory",
+                  "keywords": [
+                    "mark",
+                    "select"
+                  ]
+                },
+                {
+                  "keys": "v",
+                  "title": "Visual mode (select)",
+                  "desc": "Enter visual mode (selection mode)",
+                  "keywords": [
+                    "mark"
+                  ]
+                },
+                {
+                  "keys": "V",
+                  "title": "Visual mode (unset)",
+                  "desc": "Enter visual mode (unset mode)",
+                  "keywords": [
+                    "deselect",
+                    "unmark"
+                  ]
+                },
+                {
+                  "keys": "ctrl+a",
+                  "title": "Select all files",
+                  "keywords": [
+                    "all",
+                    "mark"
+                  ]
+                },
+                {
+                  "keys": "ctrl+r",
+                  "title": "Invert selection",
+                  "desc": "Inverse selection of all files",
+                  "keywords": [
+                    "reverse",
+                    "toggle all"
+                  ]
+                },
+                {
+                  "keys": "esc",
+                  "title": "Cancel selection",
+                  "keywords": [
+                    "clear",
+                    "deselect"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Copy Paths",
+              "children": [
+                {
+                  "keys": "c c",
+                  "title": "Copy file path",
+                  "keywords": [
+                    "clipboard",
+                    "full path"
+                  ]
+                },
+                {
+                  "keys": "c d",
+                  "title": "Copy directory path",
+                  "keywords": [
+                    "clipboard",
+                    "folder"
+                  ]
+                },
+                {
+                  "keys": "c f",
+                  "title": "Copy filename",
+                  "keywords": [
+                    "clipboard",
+                    "name"
+                  ]
+                },
+                {
+                  "keys": "c n",
+                  "title": "Copy filename without extension",
+                  "keywords": [
+                    "clipboard",
+                    "stem",
+                    "basename"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Filter/Find",
+              "aliases": [
+                "search"
+              ],
+              "children": [
+                {
+                  "keys": "f",
+                  "title": "Filter files",
+                  "keywords": [
+                    "narrow"
+                  ]
+                },
+                {
+                  "keys": "/",
+                  "title": "Find next file",
+                  "keywords": [
+                    "search",
+                    "forward"
+                  ]
+                },
+                {
+                  "keys": "?",
+                  "title": "Find previous file",
+                  "keywords": [
+                    "search",
+                    "backward"
+                  ]
+                },
+                {
+                  "keys": "n",
+                  "title": "Go to next found",
+                  "keywords": [
+                    "match",
+                    "next"
+                  ]
+                },
+                {
+                  "keys": "N",
+                  "title": "Go to previous found",
+                  "keywords": [
+                    "match",
+                    "prev"
+                  ]
+                },
+                {
+                  "keys": "s",
+                  "title": "Search by name (fd)",
+                  "desc": "Search files by name using fd",
+                  "keywords": [
+                    "find",
+                    "filename"
+                  ]
+                },
+                {
+                  "keys": "S",
+                  "title": "Search by content (ripgrep)",
+                  "desc": "Search files by content using ripgrep",
+                  "keywords": [
+                    "grep",
+                    "rg",
+                    "text"
+                  ]
+                },
+                {
+                  "keys": "ctrl+s",
+                  "title": "Cancel ongoing search",
+                  "keywords": [
+                    "stop",
+                    "abort"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Sorting",
+              "aliases": [
+                "sort",
+                "order"
+              ],
+              "children": [
+                {
+                  "keys": ", m",
+                  "title": "Sort by modified time",
+                  "keywords": [
+                    "mtime",
+                    "date"
+                  ]
+                },
+                {
+                  "keys": ", M",
+                  "title": "Sort by modified time (reverse)",
+                  "keywords": [
+                    "mtime",
+                    "date",
+                    "desc"
+                  ]
+                },
+                {
+                  "keys": ", b",
+                  "title": "Sort by birth time",
+                  "keywords": [
+                    "created",
+                    "ctime"
+                  ]
+                },
+                {
+                  "keys": ", B",
+                  "title": "Sort by birth time (reverse)",
+                  "keywords": [
+                    "created",
+                    "ctime",
+                    "desc"
+                  ]
+                },
+                {
+                  "keys": ", e",
+                  "title": "Sort by extension",
+                  "keywords": [
+                    "type"
+                  ]
+                },
+                {
+                  "keys": ", E",
+                  "title": "Sort by extension (reverse)",
+                  "keywords": [
+                    "type",
+                    "desc"
+                  ]
+                },
+                {
+                  "keys": ", a",
+                  "title": "Sort alphabetically",
+                  "keywords": [
+                    "name",
+                    "abc"
+                  ]
+                },
+                {
+                  "keys": ", A",
+                  "title": "Sort alphabetically (reverse)",
+                  "keywords": [
+                    "name",
+                    "desc"
+                  ]
+                },
+                {
+                  "keys": ", n",
+                  "title": "Sort naturally",
+                  "keywords": [
+                    "numeric",
+                    "natural"
+                  ]
+                },
+                {
+                  "keys": ", N",
+                  "title": "Sort naturally (reverse)",
+                  "keywords": [
+                    "numeric",
+                    "natural",
+                    "desc"
+                  ]
+                },
+                {
+                  "keys": ", s",
+                  "title": "Sort by size"
+                },
+                {
+                  "keys": ", S",
+                  "title": "Sort by size (reverse)",
+                  "keywords": [
+                    "largest",
+                    "desc"
+                  ]
+                },
+                {
+                  "keys": ", r",
+                  "title": "Sort randomly",
+                  "keywords": [
+                    "shuffle"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Tabs",
+              "aliases": [
+                "multi-tab"
+              ],
+              "children": [
+                {
+                  "keys": "t",
+                  "title": "New tab with CWD",
+                  "desc": "Create a new tab with the current working directory",
+                  "keywords": [
+                    "create",
+                    "open"
+                  ]
+                },
+                {
+                  "keys": "0-9",
+                  "title": "Switch to n-th tab",
+                  "keywords": [
+                    "goto",
+                    "number"
+                  ]
+                },
+                {
+                  "keys": "[",
+                  "title": "Previous tab",
+                  "keywords": [
+                    "switch",
+                    "prev"
+                  ]
+                },
+                {
+                  "keys": "]",
+                  "title": "Next tab",
+                  "keywords": [
+                    "switch"
+                  ]
+                },
+                {
+                  "keys": "{",
+                  "title": "Swap tab with previous",
+                  "desc": "Swap current tab with previous tab",
+                  "keywords": [
+                    "move",
+                    "reorder"
+                  ]
+                },
+                {
+                  "keys": "}",
+                  "title": "Swap tab with next",
+                  "desc": "Swap current tab with next tab",
+                  "keywords": [
+                    "move",
+                    "reorder"
+                  ]
+                },
+                {
+                  "keys": "ctrl+c",
+                  "title": "Close current tab",
+                  "keywords": [
+                    "quit",
+                    "kill"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Config",
+              "aliases": [
+                "config"
+              ],
+              "children": [
+                {
+                  "literal": "yazi.toml",
+                  "title": "General configuration",
+                  "keywords": [
+                    "settings"
+                  ]
+                },
+                {
+                  "literal": "keymap.toml",
+                  "title": "Keybindings configuration",
+                  "keywords": [
+                    "keys",
+                    "bindings"
+                  ]
+                },
+                {
+                  "literal": "theme.toml",
+                  "title": "Color scheme configuration",
+                  "keywords": [
+                    "colors",
+                    "theme"
+                  ]
+                },
+                {
+                  "literal": "~/.config/yazi/",
+                  "title": "Config directory (Unix)",
+                  "desc": "%AppData%\\yazi\\config\\ on Windows",
+                  "keywords": [
+                    "location",
+                    "path"
+                  ]
+                },
+                {
+                  "literal": "y",
+                  "title": "Launch yazi with cd-on-quit",
+                  "desc": "Shell function in ~/dotfiles/zsh/functions.zsh — wraps the yazi binary so the parent shell cd's to wherever you were browsing when you quit",
+                  "keywords": [
+                    "shell",
+                    "wrapper",
+                    "cwd",
+                    "cd"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "csvlens",
+          "aliases": [
+            "csv viewer",
+            "csv"
+          ],
+          "source": "csvlens.png",
+          "children": [
+            {
+              "name": "Nav",
+              "children": [
+                {
+                  "literal": "hjkl",
+                  "title": "Scroll one row/column",
+                  "desc": "Scroll one row or column in the given direction. Also: arrow keys",
+                  "keywords": [
+                    "move",
+                    "arrows"
+                  ]
+                },
+                {
+                  "keys": "ctrl+f",
+                  "title": "Scroll one window down",
+                  "desc": "Also: Page Down",
+                  "keywords": [
+                    "page"
+                  ]
+                },
+                {
+                  "keys": "ctrl+b",
+                  "title": "Scroll one window up",
+                  "desc": "Also: Page Up",
+                  "keywords": [
+                    "page"
+                  ]
+                },
+                {
+                  "keys": "ctrl+d",
+                  "title": "Scroll half window down",
+                  "desc": "Also: d"
+                },
+                {
+                  "keys": "ctrl+u",
+                  "title": "Scroll half window up",
+                  "desc": "Also: u"
+                },
+                {
+                  "keys": "ctrl+h",
+                  "title": "Scroll one window left",
+                  "keywords": [
+                    "page"
+                  ]
+                },
+                {
+                  "keys": "ctrl+l",
+                  "title": "Scroll one window right",
+                  "keywords": [
+                    "page"
+                  ]
+                },
+                {
+                  "keys": "ctrl+left",
+                  "title": "Scroll to first column",
+                  "keywords": [
+                    "start",
+                    "home"
+                  ]
+                },
+                {
+                  "keys": "ctrl+right",
+                  "title": "Scroll to last column",
+                  "keywords": [
+                    "end"
+                  ]
+                },
+                {
+                  "keys": "G",
+                  "title": "Go to bottom",
+                  "desc": "Also: End",
+                  "keywords": [
+                    "last"
+                  ]
+                },
+                {
+                  "keys": "g",
+                  "title": "Go to top",
+                  "desc": "Also: Home",
+                  "keywords": [
+                    "first"
+                  ]
+                },
+                {
+                  "literal": "<n>G",
+                  "title": "Go to line n",
+                  "keywords": [
+                    "jump",
+                    "row"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Find/Filter",
+              "aliases": [
+                "search"
+              ],
+              "children": [
+                {
+                  "literal": "/<regex>",
+                  "title": "Find matching content",
+                  "desc": "Find content matching regex and highlight matches",
+                  "keywords": [
+                    "search",
+                    "highlight"
+                  ]
+                },
+                {
+                  "keys": "n",
+                  "title": "Next result",
+                  "desc": "In Find mode",
+                  "keywords": [
+                    "match"
+                  ]
+                },
+                {
+                  "keys": "N",
+                  "title": "Previous result",
+                  "desc": "In Find mode",
+                  "keywords": [
+                    "match",
+                    "prev"
+                  ]
+                },
+                {
+                  "literal": "&<regex>",
+                  "title": "Filter rows by regex",
+                  "desc": "Show only matching rows",
+                  "keywords": [
+                    "where"
+                  ]
+                },
+                {
+                  "literal": "*<regex>",
+                  "title": "Filter columns by regex",
+                  "desc": "Show only matching columns",
+                  "keywords": [
+                    "select"
+                  ]
+                },
+                {
+                  "keys": "#",
+                  "title": "Find rows like cell",
+                  "desc": "In Cell mode: find and highlight rows like the selected cell",
+                  "keywords": [
+                    "same",
+                    "value"
+                  ]
+                },
+                {
+                  "keys": "@",
+                  "title": "Filter rows like cell",
+                  "desc": "In Cell mode: filter rows like the selected cell",
+                  "keywords": [
+                    "same",
+                    "value",
+                    "where"
+                  ]
+                },
+                {
+                  "keys": "r",
+                  "title": "Reset view",
+                  "desc": "Reset to default view (clear all filters and custom column widths)",
+                  "keywords": [
+                    "clear",
+                    "default"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Sel & Cols",
+              "children": [
+                {
+                  "keys": "tab",
+                  "title": "Cycle selection mode",
+                  "desc": "Toggle between row, column or cell selection modes",
+                  "keywords": [
+                    "row",
+                    "column",
+                    "cell"
+                  ]
+                },
+                {
+                  "keys": ">",
+                  "title": "Widen selected column",
+                  "desc": "Increase selected column's width",
+                  "keywords": [
+                    "resize",
+                    "width"
+                  ]
+                },
+                {
+                  "keys": "<",
+                  "title": "Narrow selected column",
+                  "desc": "Decrease selected column's width",
+                  "keywords": [
+                    "resize",
+                    "width"
+                  ]
+                },
+                {
+                  "keys": "shift+down",
+                  "title": "Sort by selected column",
+                  "desc": "Sort rows or toggle sort direction by the selected column. Also: J",
+                  "keywords": [
+                    "order",
+                    "toggle"
+                  ]
+                },
+                {
+                  "keys": "ctrl+j",
+                  "title": "Sort naturally by column",
+                  "desc": "Sort by natural ordering (e.g. file2 < file10)",
+                  "keywords": [
+                    "order",
+                    "numeric"
+                  ]
+                },
+                {
+                  "literal": "f<n>",
+                  "title": "Freeze n columns",
+                  "desc": "Freeze this number of columns from the left",
+                  "keywords": [
+                    "pin",
+                    "lock"
+                  ]
+                },
+                {
+                  "literal": "-S",
+                  "title": "Toggle line wrapping",
+                  "keywords": [
+                    "wrap"
+                  ]
+                },
+                {
+                  "literal": "-W",
+                  "title": "Toggle word wrapping",
+                  "desc": "Toggle line wrapping by words",
+                  "keywords": [
+                    "wrap"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Marks/Output",
+              "children": [
+                {
+                  "keys": "m",
+                  "title": "Mark/unmark row",
+                  "desc": "Mark or unmark the selected row visually",
+                  "keywords": [
+                    "select",
+                    "toggle"
+                  ]
+                },
+                {
+                  "keys": "M",
+                  "title": "Clear all row marks",
+                  "keywords": [
+                    "unmark",
+                    "reset"
+                  ]
+                },
+                {
+                  "keys": "y",
+                  "title": "Copy row or cell",
+                  "desc": "Copy the selected row or cell to clipboard",
+                  "keywords": [
+                    "yank",
+                    "clipboard"
+                  ]
+                },
+                {
+                  "keys": "enter",
+                  "title": "Print cell and exit",
+                  "desc": "In Cell mode: print the selected cell to stdout and exit",
+                  "keywords": [
+                    "output",
+                    "stdout"
+                  ]
+                },
+                {
+                  "keys": "ctrl+e",
+                  "title": "Print marked rows and exit",
+                  "desc": "Print the marked rows (with header) to stdout and exit",
+                  "keywords": [
+                    "output",
+                    "stdout",
+                    "export"
+                  ]
+                },
+                {
+                  "keys": "H",
+                  "title": "Display help",
+                  "desc": "Also: ?",
+                  "keywords": [
+                    "keys",
+                    "bindings"
+                  ]
+                },
+                {
+                  "keys": "q",
+                  "title": "Exit",
+                  "keywords": [
+                    "quit",
+                    "close"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "psql",
+          "aliases": [
+            "postgres",
+            "postgresql",
+            "pg"
+          ],
+          "desc": "Most \\d commands accept __schema__.name__ and wildcards like *.*",
+          "source": "psql.png",
+          "children": [
+            {
+              "literal": "\\?",
+              "title": "Show help",
+              "desc": "List of available commands with an explanation",
+              "keywords": [
+                "commands",
+                "list"
+              ]
+            },
+            {
+              "literal": "\\q",
+              "title": "Quit",
+              "keywords": [
+                "exit",
+                "close"
+              ]
+            },
+            {
+              "literal": "\\c __database__",
+              "title": "Connect to a database",
+              "keywords": [
+                "switch",
+                "use"
+              ]
+            },
+            {
+              "literal": "\\d __table__",
+              "title": "Describe table",
+              "desc": "Show table definition (columns, etc.) including triggers",
+              "keywords": [
+                "columns",
+                "schema",
+                "definition"
+              ]
+            },
+            {
+              "literal": "\\d+ __table__",
+              "title": "Describe table (detailed)",
+              "desc": "More detailed table definition including description and physical disk size",
+              "keywords": [
+                "columns",
+                "size",
+                "definition"
+              ]
+            },
+            {
+              "literal": "\\l",
+              "title": "List databases",
+              "keywords": [
+                "show"
+              ]
+            },
+            {
+              "literal": "\\dy",
+              "title": "List events",
+              "keywords": [
+                "triggers"
+              ]
+            },
+            {
+              "literal": "\\df",
+              "title": "List functions",
+              "keywords": [
+                "procedures"
+              ]
+            },
+            {
+              "literal": "\\di",
+              "title": "List indexes"
+            },
+            {
+              "literal": "\\dn",
+              "title": "List schemas",
+              "keywords": [
+                "namespaces"
+              ]
+            },
+            {
+              "literal": "\\dt *.*",
+              "title": "List tables (all schemas)",
+              "desc": "If *.* is omitted only SEARCH_PATH tables are shown",
+              "keywords": [
+                "show tables"
+              ]
+            },
+            {
+              "literal": "\\dT+",
+              "title": "List data types",
+              "keywords": [
+                "types"
+              ]
+            },
+            {
+              "literal": "\\dv",
+              "title": "List views"
+            },
+            {
+              "literal": "\\dx",
+              "title": "List installed extensions",
+              "keywords": [
+                "plugins"
+              ]
+            },
+            {
+              "literal": "\\df+ __function__",
+              "title": "Show function SQL code",
+              "desc": "Displays the function source",
+              "keywords": [
+                "definition",
+                "source",
+                "body"
+              ]
+            },
+            {
+              "literal": "\\x",
+              "title": "Expanded output",
+              "desc": "Pretty-format query results instead of ASCII tables",
+              "keywords": [
+                "vertical",
+                "pretty",
+                "format"
+              ]
+            },
+            {
+              "literal": "\\copy (SELECT * FROM t) TO 'f.csv' CSV",
+              "title": "Export table as CSV",
+              "keywords": [
+                "export",
+                "dump",
+                "csv",
+                "save"
+              ],
+              "desc": "\\copy (SELECT * FROM __table__) TO 'file_path_and_name.csv' WITH CSV"
+            },
+            {
+              "literal": "\\des+",
+              "title": "List foreign servers",
+              "keywords": [
+                "fdw"
+              ]
+            },
+            {
+              "literal": "\\dE[S+]",
+              "title": "List foreign tables",
+              "keywords": [
+                "fdw"
+              ]
+            },
+            {
+              "literal": "\\! __command__",
+              "title": "Run shell command",
+              "desc": "Execute a shell command, e.g. \\! ls",
+              "keywords": [
+                "bash",
+                "exec",
+                "shell"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "nvim",
+          "aliases": [
+            "neovim",
+            "vim",
+            "editor"
+          ],
+          "vars": {
+            "L": ","
+          },
+          "keystyle": "compact",
+          "children": [
+            {
+              "name": "Custom",
+              "aliases": [
+                "init.lua"
+              ],
+              "source": "~/dotfiles/nvim/.config/nvim/init.lua",
+              "children": [
+                {
+                  "keys": "opt+backspace",
+                  "title": "Delete word backward (insert mode)",
+                  "desc": "Mapped to <C-w> in init.lua — macOS-style word delete instead of vim's default single-char backspace",
+                  "keywords": [
+                    "delete",
+                    "word",
+                    "insert"
+                  ]
+                },
+                {
+                  "keys": "$L d d",
+                  "title": "Insert today's date",
+                  "desc": "Runs :r !date +%m.%d.%Y, normal mode",
+                  "keywords": [
+                    "date",
+                    "timestamp"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Vim",
+              "aliases": [
+                "vi",
+                "neovim",
+                "motions",
+                "normal mode"
+              ],
+              "source": "VIM.png (vimcheatsheet.com poster)",
+              "keystyle": "compact",
+              "desc": "TODO: bottom half of the poster (registers, buffers, windows, visual/insert mode, ex commands) not yet transcribed",
+              "children": [
+                {
+                  "name": "Operators",
+                  "aliases": [
+                    "verbs",
+                    "grammar"
+                  ],
+                  "desc": "[operator][count][motion]. Any motion can follow an operator; marks and searches count as motions. d/foo deletes to next 'foo'; y3fi yanks to the 3rd 'i'; 5dd deletes five lines",
+                  "children": [
+                    {
+                      "keys": "d",
+                      "title": "Delete / cut",
+                      "desc": "Operator: d{motion}. dd deletes line",
+                      "keywords": [
+                        "remove",
+                        "cut"
+                      ]
+                    },
+                    {
+                      "keys": "y",
+                      "title": "Yank / copy",
+                      "desc": "Operator: y{motion}. yy yanks line",
+                      "keywords": [
+                        "copy"
+                      ]
+                    },
+                    {
+                      "keys": "c",
+                      "title": "Change",
+                      "desc": "Operator: delete then enter Insert mode",
+                      "keywords": [
+                        "replace",
+                        "edit"
+                      ]
+                    },
+                    {
+                      "keys": "g U",
+                      "title": "Make uppercase",
+                      "desc": "Operator: gU{motion}",
+                      "keywords": [
+                        "case",
+                        "upper"
+                      ]
+                    },
+                    {
+                      "keys": "~",
+                      "title": "Swap case",
+                      "keywords": [
+                        "toggle case"
+                      ]
+                    },
+                    {
+                      "keys": "<",
+                      "title": "Shift left",
+                      "desc": "Operator: <{motion}. << shifts current line",
+                      "keywords": [
+                        "indent",
+                        "dedent"
+                      ]
+                    },
+                    {
+                      "keys": ">",
+                      "title": "Shift right",
+                      "desc": "Operator: >{motion}. >> shifts current line",
+                      "keywords": [
+                        "indent"
+                      ]
+                    },
+                    {
+                      "keys": "=",
+                      "title": "Auto-indent",
+                      "desc": "Operator: ={motion}. == indents current line",
+                      "keywords": [
+                        "format",
+                        "reindent"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Text Obj",
+                  "aliases": [
+                    "iw",
+                    "aw",
+                    "inner",
+                    "around"
+                  ],
+                  "desc": "Use i (inner) or a (around, includes delimiters/whitespace) then an object: di( turns (foo) into (), da( deletes the parentheses too",
+                  "children": [
+                    {
+                      "keys": "i w",
+                      "title": "Inner word",
+                      "desc": "iw / aw. W for WORD",
+                      "keywords": [
+                        "word",
+                        "object"
+                      ]
+                    },
+                    {
+                      "keys": "i s",
+                      "title": "Inner sentence",
+                      "desc": "is / as",
+                      "keywords": [
+                        "sentence",
+                        "object"
+                      ]
+                    },
+                    {
+                      "keys": "i (",
+                      "title": "Inner parentheses block",
+                      "desc": "i( or i) / a( or a)",
+                      "keywords": [
+                        "parens",
+                        "block",
+                        "object"
+                      ]
+                    },
+                    {
+                      "keys": "i [",
+                      "title": "Inner bracket block",
+                      "desc": "i[ or i] / a[ or a]",
+                      "keywords": [
+                        "brackets",
+                        "block",
+                        "object"
+                      ]
+                    },
+                    {
+                      "keys": "i {",
+                      "title": "Inner brace block",
+                      "desc": "i{ or i} / a{ or a}",
+                      "keywords": [
+                        "braces",
+                        "block",
+                        "object"
+                      ]
+                    },
+                    {
+                      "keys": "i <",
+                      "title": "Inner angle block",
+                      "desc": "i< or i> / a< or a>",
+                      "keywords": [
+                        "angle",
+                        "block",
+                        "object"
+                      ]
+                    },
+                    {
+                      "keys": "i t",
+                      "title": "Inner XML/HTML tag",
+                      "desc": "it / at",
+                      "keywords": [
+                        "tag",
+                        "html",
+                        "object"
+                      ]
+                    },
+                    {
+                      "keys": "i \"",
+                      "title": "Inner quoted string",
+                      "desc": "i\" i' i` / a\" a' a`",
+                      "keywords": [
+                        "quotes",
+                        "string",
+                        "object"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Motions",
+                  "aliases": [
+                    "movement",
+                    "navigate"
+                  ],
+                  "children": [
+                    {
+                      "keys": "h",
+                      "title": "Previous character",
+                      "keywords": [
+                        "left"
+                      ]
+                    },
+                    {
+                      "keys": "l",
+                      "title": "Next character",
+                      "keywords": [
+                        "right"
+                      ]
+                    },
+                    {
+                      "keys": "j",
+                      "title": "Down 1 line"
+                    },
+                    {
+                      "keys": "k",
+                      "title": "Up 1 line"
+                    },
+                    {
+                      "keys": "0",
+                      "title": "Beginning of line",
+                      "keywords": [
+                        "start",
+                        "column 0"
+                      ]
+                    },
+                    {
+                      "keys": "^",
+                      "title": "First non-blank character",
+                      "keywords": [
+                        "start",
+                        "indent"
+                      ]
+                    },
+                    {
+                      "keys": "$",
+                      "title": "End of line"
+                    },
+                    {
+                      "keys": "w",
+                      "title": "Beginning of next word",
+                      "keywords": [
+                        "forward"
+                      ]
+                    },
+                    {
+                      "keys": "W",
+                      "title": "Beginning of next WORD",
+                      "desc": "WORD = non-blank sequence (punctuation included)",
+                      "keywords": [
+                        "forward"
+                      ]
+                    },
+                    {
+                      "keys": "e",
+                      "title": "End of word"
+                    },
+                    {
+                      "keys": "E",
+                      "title": "End of WORD"
+                    },
+                    {
+                      "keys": "b",
+                      "title": "Previous word",
+                      "keywords": [
+                        "back"
+                      ]
+                    },
+                    {
+                      "keys": "B",
+                      "title": "Previous WORD",
+                      "keywords": [
+                        "back"
+                      ]
+                    },
+                    {
+                      "keys": "g g",
+                      "title": "First line",
+                      "keywords": [
+                        "top"
+                      ]
+                    },
+                    {
+                      "keys": "G",
+                      "title": "Last line",
+                      "keywords": [
+                        "bottom",
+                        "end"
+                      ]
+                    },
+                    {
+                      "literal": "nG",
+                      "title": "Jump to line n",
+                      "keywords": [
+                        "goto",
+                        "line number"
+                      ]
+                    },
+                    {
+                      "keys": "ctrl+b",
+                      "title": "Up 1 page",
+                      "keywords": [
+                        "scroll",
+                        "page up"
+                      ]
+                    },
+                    {
+                      "keys": "ctrl+u",
+                      "title": "Up half page",
+                      "keywords": [
+                        "scroll"
+                      ]
+                    },
+                    {
+                      "keys": "ctrl+d",
+                      "title": "Down half page",
+                      "keywords": [
+                        "scroll"
+                      ]
+                    },
+                    {
+                      "keys": "ctrl+f",
+                      "title": "Down 1 page",
+                      "keywords": [
+                        "scroll",
+                        "page down"
+                      ]
+                    },
+                    {
+                      "keys": "%",
+                      "title": "Jump to matching paren",
+                      "keywords": [
+                        "bracket",
+                        "match"
+                      ]
+                    },
+                    {
+                      "keys": "ctrl+o",
+                      "title": "Jump back",
+                      "desc": "Older position in jump list",
+                      "keywords": [
+                        "jumplist",
+                        "previous"
+                      ]
+                    },
+                    {
+                      "keys": "ctrl+i",
+                      "title": "Jump forward",
+                      "desc": "Newer position in jump list (Tab)",
+                      "keywords": [
+                        "jumplist",
+                        "next"
+                      ]
+                    },
+                    {
+                      "keys": "g f",
+                      "title": "Open file under cursor",
+                      "desc": "Find file under cursor in path and jump to it",
+                      "keywords": [
+                        "goto file",
+                        "path"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Searching",
+                  "aliases": [
+                    "find",
+                    "pattern"
+                  ],
+                  "children": [
+                    {
+                      "literal": "/foo",
+                      "title": "Search forward",
+                      "desc": "n next, N previous",
+                      "keywords": [
+                        "find"
+                      ]
+                    },
+                    {
+                      "literal": "?foo",
+                      "title": "Search backward",
+                      "desc": "n next, N previous",
+                      "keywords": [
+                        "find",
+                        "reverse"
+                      ]
+                    },
+                    {
+                      "keys": "*",
+                      "title": "Search word under cursor forward",
+                      "keywords": [
+                        "star",
+                        "current word"
+                      ]
+                    },
+                    {
+                      "keys": "#",
+                      "title": "Search word under cursor backward",
+                      "keywords": [
+                        "current word"
+                      ]
+                    },
+                    {
+                      "keys": "n",
+                      "title": "Next match",
+                      "keywords": [
+                        "repeat search"
+                      ]
+                    },
+                    {
+                      "keys": "N",
+                      "title": "Previous match",
+                      "keywords": [
+                        "repeat search",
+                        "reverse"
+                      ]
+                    },
+                    {
+                      "literal": "fx",
+                      "title": "Find char x forward",
+                      "desc": "Fx backward. ; repeats, , reverses",
+                      "keywords": [
+                        "character",
+                        "to"
+                      ]
+                    },
+                    {
+                      "literal": "tx",
+                      "title": "Up to char x forward",
+                      "desc": "Tx backward. ; repeats, , reverses",
+                      "keywords": [
+                        "character",
+                        "till"
+                      ]
+                    },
+                    {
+                      "keys": ";",
+                      "title": "Repeat last f/t/F/T",
+                      "keywords": [
+                        "next char match"
+                      ]
+                    },
+                    {
+                      "keys": ",",
+                      "title": "Repeat last f/t/F/T reversed",
+                      "keywords": [
+                        "prev char match"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Marks/Jumps",
+                  "aliases": [
+                    "marks"
+                  ],
+                  "children": [
+                    {
+                      "literal": "mm",
+                      "title": "Set mark m",
+                      "desc": "a-z: local to file",
+                      "keywords": [
+                        "bookmark"
+                      ]
+                    },
+                    {
+                      "literal": "mM",
+                      "title": "Set mark M",
+                      "desc": "A-Z: across files (global)",
+                      "keywords": [
+                        "bookmark",
+                        "global"
+                      ]
+                    },
+                    {
+                      "literal": "'m",
+                      "title": "Jump to line of mark m",
+                      "desc": "First char of the line containing mark",
+                      "keywords": [
+                        "goto mark"
+                      ]
+                    },
+                    {
+                      "literal": "`m",
+                      "title": "Jump to exact mark m",
+                      "desc": "Exact character of the mark",
+                      "keywords": [
+                        "goto mark"
+                      ]
+                    },
+                    {
+                      "literal": "'[",
+                      "title": "Jump to just-changed text",
+                      "desc": "First char of just-changed or yanked text",
+                      "keywords": [
+                        "last change"
+                      ]
+                    },
+                    {
+                      "literal": "''",
+                      "title": "Jump back to last jump",
+                      "keywords": [
+                        "previous position"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Editing",
+                  "aliases": [
+                    "edit",
+                    "normal mode"
+                  ],
+                  "children": [
+                    {
+                      "keys": "p",
+                      "title": "Paste after cursor",
+                      "keywords": [
+                        "put"
+                      ]
+                    },
+                    {
+                      "keys": "P",
+                      "title": "Paste before cursor",
+                      "keywords": [
+                        "put"
+                      ]
+                    },
+                    {
+                      "keys": "u",
+                      "title": "Undo"
+                    },
+                    {
+                      "keys": "ctrl+r",
+                      "title": "Redo"
+                    },
+                    {
+                      "keys": ".",
+                      "title": "Repeat last change",
+                      "keywords": [
+                        "dot",
+                        "again"
+                      ]
+                    },
+                    {
+                      "keys": "d d",
+                      "title": "Delete current line",
+                      "keywords": [
+                        "cut line"
+                      ]
+                    },
+                    {
+                      "keys": "y y",
+                      "title": "Yank current line",
+                      "keywords": [
+                        "copy line"
+                      ]
+                    },
+                    {
+                      "keys": "x",
+                      "title": "Delete character under cursor",
+                      "keywords": [
+                        "remove char"
+                      ]
+                    },
+                    {
+                      "keys": "r",
+                      "title": "Replace char under cursor",
+                      "keywords": [
+                        "single char"
+                      ]
+                    },
+                    {
+                      "keys": "esc",
+                      "title": "Return to Normal mode",
+                      "desc": "Also ctrl+[ which keeps fingers on the home row",
+                      "keywords": [
+                        "escape",
+                        "normal"
+                      ]
+                    },
+                    {
+                      "keys": "z z",
+                      "title": "Center screen on cursor",
+                      "keywords": [
+                        "scroll",
+                        "view"
+                      ]
+                    },
+                    {
+                      "keys": "z t",
+                      "title": "Cursor line to top of screen",
+                      "keywords": [
+                        "scroll",
+                        "view"
+                      ]
+                    },
+                    {
+                      "keys": "z b",
+                      "title": "Cursor line to bottom of screen",
+                      "keywords": [
+                        "scroll",
+                        "view"
+                      ]
+                    },
+                    {
+                      "keys": "= =",
+                      "title": "Auto-indent current line",
+                      "keywords": [
+                        "format"
+                      ]
+                    },
+                    {
+                      "keys": "< <",
+                      "title": "Shift line left",
+                      "desc": "By shiftwidth",
+                      "keywords": [
+                        "dedent",
+                        "indent"
+                      ]
+                    },
+                    {
+                      "keys": "> >",
+                      "title": "Shift line right",
+                      "desc": "By shiftwidth",
+                      "keywords": [
+                        "indent"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Help",
+                  "aliases": [
+                    ":help",
+                    "docs"
+                  ],
+                  "children": [
+                    {
+                      "literal": ":h cmd",
+                      "title": "Normal mode help for cmd",
+                      "keywords": [
+                        "documentation"
+                      ]
+                    },
+                    {
+                      "literal": ":h i_cmd",
+                      "title": "Insert mode help for cmd",
+                      "keywords": [
+                        "documentation"
+                      ]
+                    },
+                    {
+                      "literal": ":h v_cmd",
+                      "title": "Visual mode help for cmd",
+                      "keywords": [
+                        "documentation"
+                      ]
+                    },
+                    {
+                      "literal": ":h c_cmd",
+                      "title": "Command-line editing help for cmd",
+                      "keywords": [
+                        "documentation"
+                      ]
+                    },
+                    {
+                      "literal": ":h :cmd",
+                      "title": "Command-line command help",
+                      "keywords": [
+                        "documentation",
+                        "ex"
+                      ]
+                    },
+                    {
+                      "literal": ":h 'option'",
+                      "title": "Option help",
+                      "keywords": [
+                        "documentation",
+                        "setting"
+                      ]
+                    },
+                    {
+                      "literal": ":helpgrep",
+                      "title": "Search all help docs",
+                      "keywords": [
+                        "documentation",
+                        "grep"
+                      ]
+                    },
+                    {
+                      "keys": "ctrl+]",
+                      "title": "Jump to tag under cursor",
+                      "desc": "Including [tags] in help files",
+                      "keywords": [
+                        "tag",
+                        "follow"
+                      ]
+                    },
+                    {
+                      "keys": "ctrl+t",
+                      "title": "Jump back up the tag list",
+                      "keywords": [
+                        "tag",
+                        "return"
+                      ]
+                    },
+                    {
+                      "keys": "g ctrl+]",
+                      "title": "Jump to tag or list matches",
+                      "desc": "Jump if only one match; else list matching tags",
+                      "keywords": [
+                        "tag",
+                        "ambiguous"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Keycodes",
+                  "aliases": [
+                    "key notation",
+                    "mapping keys"
+                  ],
+                  "children": [
+                    {
+                      "literal": "<CR>",
+                      "title": "Enter",
+                      "desc": "^m, \\r",
+                      "keywords": [
+                        "return",
+                        "newline"
+                      ]
+                    },
+                    {
+                      "literal": "<Tab>",
+                      "title": "Tab",
+                      "desc": "^i, \\t"
+                    },
+                    {
+                      "literal": "<C-n>",
+                      "title": "Ctrl-n",
+                      "desc": "^n",
+                      "keywords": [
+                        "control"
+                      ]
+                    },
+                    {
+                      "literal": "<M-n>",
+                      "title": "Alt-n",
+                      "keywords": [
+                        "meta",
+                        "option"
+                      ]
+                    },
+                    {
+                      "literal": "<Esc>",
+                      "title": "Escape",
+                      "desc": "^["
+                    },
+                    {
+                      "literal": "<BS>",
+                      "title": "Backspace",
+                      "desc": "^h, \\b"
+                    },
+                    {
+                      "literal": "<Del>",
+                      "title": "Delete"
+                    }
+                  ]
+                },
+                {
+                  "name": "Options",
+                  "aliases": [
+                    ":set",
+                    "settings"
+                  ],
+                  "children": [
+                    {
+                      "literal": ":set opt?",
+                      "title": "View current value of opt",
+                      "keywords": [
+                        "show",
+                        "query"
+                      ]
+                    },
+                    {
+                      "literal": ":set noopt",
+                      "title": "Turn off flag opt",
+                      "keywords": [
+                        "disable"
+                      ]
+                    },
+                    {
+                      "literal": ":set opt",
+                      "title": "Turn on flag opt",
+                      "keywords": [
+                        "enable"
+                      ]
+                    },
+                    {
+                      "literal": ":set opt=val",
+                      "title": "Overwrite value of opt",
+                      "keywords": [
+                        "assign"
+                      ]
+                    },
+                    {
+                      "literal": ":set opt+=val",
+                      "title": "Append to value of opt",
+                      "keywords": [
+                        "add"
+                      ]
+                    },
+                    {
+                      "literal": ":echo &opt",
+                      "title": "Access opt as a variable",
+                      "keywords": [
+                        "print",
+                        "script"
+                      ]
+                    },
+                    {
+                      "literal": "hidden",
+                      "title": "Switch buffers without saving",
+                      "desc": "hid",
+                      "keywords": [
+                        "buffers"
+                      ]
+                    },
+                    {
+                      "literal": "laststatus",
+                      "title": "Status line visibility",
+                      "desc": "ls: never (0), always (2), or with 2+ windows (1)",
+                      "keywords": [
+                        "statusline"
+                      ]
+                    },
+                    {
+                      "literal": "hlsearch",
+                      "title": "Highlight search matches",
+                      "desc": "hls. Also see 'highlight'",
+                      "keywords": [
+                        "search"
+                      ]
+                    },
+                    {
+                      "literal": "number",
+                      "title": "Show line numbers",
+                      "desc": "nu"
+                    },
+                    {
+                      "literal": "showcmd",
+                      "title": "Show commands as you type",
+                      "desc": "sc"
+                    },
+                    {
+                      "literal": "ruler",
+                      "title": "Show cursor line and column",
+                      "desc": "ru"
+                    },
+                    {
+                      "literal": "backspace",
+                      "title": "Sane backspace",
+                      "desc": "bs. Set to '2' to make backspace work like sane editors"
+                    },
+                    {
+                      "literal": "wrap",
+                      "title": "Control line wrapping"
+                    },
+                    {
+                      "literal": "background",
+                      "title": "Light or dark scheme",
+                      "desc": "bg. Set to 'dark' if you have a dark color scheme",
+                      "keywords": [
+                        "theme",
+                        "colors"
+                      ]
+                    },
+                    {
+                      "literal": "tabstop",
+                      "title": "Columns per tabstop",
+                      "desc": "ts",
+                      "keywords": [
+                        "tabs",
+                        "indent"
+                      ]
+                    },
+                    {
+                      "literal": "shiftwidth",
+                      "title": "Columns per shift",
+                      "desc": "sw. Used by << and >>",
+                      "keywords": [
+                        "indent"
+                      ]
+                    },
+                    {
+                      "literal": "softtabstop",
+                      "title": "Spaces per tab keypress",
+                      "desc": "sts",
+                      "keywords": [
+                        "tabs",
+                        "indent"
+                      ]
+                    },
+                    {
+                      "literal": "expandtab",
+                      "title": "Tab inserts spaces",
+                      "desc": "et. Spaces only: ts=n sw=n sts=n et. Tabs only: ts=n sw=n sts=0 noet. Do not mix tabs and spaces",
+                      "keywords": [
+                        "tabs",
+                        "spaces",
+                        "indent"
+                      ]
+                    },
+                    {
+                      "literal": ":retab",
+                      "title": "Convert tabs to spaces",
+                      "desc": "Replace all tabs with spaces according to current tabstop setting",
+                      "keywords": [
+                        "tabs",
+                        "spaces"
+                      ]
+                    },
+                    {
+                      "literal": "fileformat",
+                      "title": "Line ending format",
+                      "desc": "ff. Try changing this if your line-endings are messed up",
+                      "keywords": [
+                        "crlf",
+                        "dos",
+                        "unix"
+                      ]
+                    },
+                    {
+                      "literal": "list",
+                      "title": "Show whitespace visibly",
+                      "desc": "According to listchars",
+                      "keywords": [
+                        "invisible",
+                        "whitespace"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "telescope.nvim",
+              "aliases": [
+                "telescope",
+                "picker",
+                "finder"
+              ],
+              "source": "telescope.nvim.png",
+              "children": [
+                {
+                  "name": "Nav",
+                  "children": [
+                    {
+                      "keys": "ctrl+n",
+                      "title": "Next item",
+                      "desc": "Also: Down",
+                      "keywords": [
+                        "down",
+                        "move"
+                      ]
+                    },
+                    {
+                      "keys": "ctrl+p",
+                      "title": "Previous item",
+                      "desc": "Also: Up",
+                      "keywords": [
+                        "up",
+                        "move",
+                        "prev"
+                      ]
+                    },
+                    {
+                      "keys": "j",
+                      "title": "Next item (normal mode)",
+                      "desc": "k for previous",
+                      "keywords": [
+                        "down",
+                        "up",
+                        "move"
+                      ]
+                    },
+                    {
+                      "keys": "ctrl+j",
+                      "title": "Next item (insert mode)",
+                      "desc": "Custom bind in telescope.lua, alongside the stock ctrl+n",
+                      "keywords": [
+                        "down",
+                        "move"
+                      ]
+                    },
+                    {
+                      "keys": "ctrl+k",
+                      "title": "Previous item (insert mode)",
+                      "desc": "Custom bind in telescope.lua, alongside the stock ctrl+p",
+                      "keywords": [
+                        "up",
+                        "move",
+                        "prev"
+                      ]
+                    },
+                    {
+                      "literal": "H/M/L",
+                      "title": "Select High/Middle/Low",
+                      "desc": "In normal mode",
+                      "keywords": [
+                        "top",
+                        "middle",
+                        "bottom",
+                        "jump"
+                      ]
+                    },
+                    {
+                      "keys": "g g",
+                      "title": "Select first item",
+                      "desc": "In normal mode. G selects the last item",
+                      "keywords": [
+                        "top",
+                        "bottom",
+                        "first",
+                        "last"
+                      ]
+                    },
+                    {
+                      "keys": "ctrl+u",
+                      "title": "Scroll preview up",
+                      "desc": "Scroll up in preview window",
+                      "keywords": [
+                        "preview"
+                      ]
+                    },
+                    {
+                      "keys": "ctrl+d",
+                      "title": "Scroll preview down",
+                      "desc": "Scroll down in preview window",
+                      "keywords": [
+                        "preview"
+                      ]
+                    },
+                    {
+                      "keys": "ctrl+f",
+                      "title": "Scroll preview left",
+                      "desc": "Scroll left in preview window",
+                      "keywords": [
+                        "preview"
+                      ]
+                    },
+                    {
+                      "keys": "alt+f",
+                      "title": "Scroll results left",
+                      "desc": "Scroll left in results window",
+                      "keywords": [
+                        "results"
+                      ]
+                    },
+                    {
+                      "keys": "alt+k",
+                      "title": "Scroll results right",
+                      "desc": "Scroll right in results window",
+                      "keywords": [
+                        "results"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Open/Close",
+                  "aliases": [
+                    "actions"
+                  ],
+                  "children": [
+                    {
+                      "keys": "enter",
+                      "title": "Confirm selection",
+                      "desc": "<CR>",
+                      "keywords": [
+                        "open",
+                        "select",
+                        "accept"
+                      ]
+                    },
+                    {
+                      "keys": "ctrl+x",
+                      "title": "Open in split",
+                      "desc": "Go to file selection as a horizontal split",
+                      "keywords": [
+                        "hsplit",
+                        "window"
+                      ]
+                    },
+                    {
+                      "keys": "ctrl+v",
+                      "title": "Open in vsplit",
+                      "desc": "Go to file selection as a vertical split",
+                      "keywords": [
+                        "vsplit",
+                        "window"
+                      ]
+                    },
+                    {
+                      "keys": "ctrl+t",
+                      "title": "Open in new tab",
+                      "desc": "Go to a file in a new tab",
+                      "keywords": [
+                        "tab"
+                      ]
+                    },
+                    {
+                      "keys": "ctrl+c",
+                      "title": "Close telescope (insert mode)",
+                      "keywords": [
+                        "quit",
+                        "exit",
+                        "cancel"
+                      ]
+                    },
+                    {
+                      "keys": "esc",
+                      "title": "Close telescope (normal mode)",
+                      "keywords": [
+                        "quit",
+                        "exit",
+                        "cancel"
+                      ]
+                    },
+                    {
+                      "keys": "ctrl+/",
+                      "title": "Show picker mappings (insert mode)",
+                      "desc": "Show mappings for picker actions",
+                      "keywords": [
+                        "help",
+                        "keys",
+                        "which"
+                      ]
+                    },
+                    {
+                      "keys": "?",
+                      "title": "Show picker mappings (normal mode)",
+                      "desc": "Show mappings for picker actions",
+                      "keywords": [
+                        "help",
+                        "keys",
+                        "which"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Quickfix",
+                  "aliases": [
+                    "qflist"
+                  ],
+                  "children": [
+                    {
+                      "keys": "tab",
+                      "title": "Toggle selection, move next",
+                      "desc": "Toggle selection and move to next selection",
+                      "keywords": [
+                        "mark",
+                        "multi"
+                      ]
+                    },
+                    {
+                      "keys": "shift+tab",
+                      "title": "Toggle selection, move prev",
+                      "desc": "Toggle selection and move to previous selection",
+                      "keywords": [
+                        "mark",
+                        "multi"
+                      ]
+                    },
+                    {
+                      "keys": "ctrl+q",
+                      "title": "Send selected to quickfix and open",
+                      "desc": "Custom bind in telescope.lua — overrides the stock ctrl+q (send all + open); now behaves like alt+q (send only the marked/selected items) and opens the qflist immediately",
+                      "keywords": [
+                        "qflist",
+                        "quickfix"
+                      ]
+                    },
+                    {
+                      "keys": "alt+q",
+                      "title": "Send selected to quickfix",
+                      "desc": "Send all selected items to qflist",
+                      "keywords": [
+                        "qflist",
+                        "quickfix",
+                        "marked"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Insert",
+                  "aliases": [
+                    "insert into prompt"
+                  ],
+                  "children": [
+                    {
+                      "keys": "ctrl+r ctrl+w",
+                      "title": "Insert cword into prompt",
+                      "desc": "Insert the word under cursor in original window (insert mode)",
+                      "keywords": [
+                        "word",
+                        "cursor"
+                      ]
+                    },
+                    {
+                      "keys": "ctrl+r ctrl+a",
+                      "title": "Insert cWORD into prompt",
+                      "desc": "Insert the WORD under cursor in original window (insert mode)",
+                      "keywords": [
+                        "word",
+                        "cursor"
+                      ]
+                    },
+                    {
+                      "keys": "ctrl+r ctrl+f",
+                      "title": "Insert cfile into prompt",
+                      "desc": "Insert the filename under cursor in original window (insert mode)",
+                      "keywords": [
+                        "file",
+                        "path",
+                        "cursor"
+                      ]
+                    },
+                    {
+                      "keys": "ctrl+r ctrl+l",
+                      "title": "Insert cline into prompt",
+                      "desc": "Insert the current line in original window (insert mode)",
+                      "keywords": [
+                        "line",
+                        "cursor"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "obsidian.nvim",
+              "aliases": [
+                "obsidian",
+                "notes",
+                "vault"
+              ],
+              "source": "Obsidian.nvim.png (keymaps from ~/.config/nvim/lua/plugins/obsidian.lua)",
+              "children": [
+                {
+                  "name": "Notes",
+                  "aliases": [
+                    "note management"
+                  ],
+                  "children": [
+                    {
+                      "keys": "$L o n",
+                      "title": "Create new note",
+                      "desc": ":Obsidian new",
+                      "keywords": [
+                        "new",
+                        "add"
+                      ]
+                    },
+                    {
+                      "keys": "$L o o",
+                      "title": "Open note in Obsidian app",
+                      "desc": ":Obsidian open",
+                      "keywords": [
+                        "gui",
+                        "switch"
+                      ]
+                    },
+                    {
+                      "keys": "$L o s",
+                      "title": "Search notes",
+                      "desc": ":Obsidian search",
+                      "keywords": [
+                        "find",
+                        "grep"
+                      ]
+                    },
+                    {
+                      "keys": "$L o q",
+                      "title": "Smart switch notes",
+                      "desc": ":ObsidianSmartSwitch (custom command in obsidian.lua) — overrides the stock quick_switch, searches by filename, aliases, tags, and type",
+                      "keywords": [
+                        "switcher",
+                        "jump",
+                        "open",
+                        "aliases",
+                        "tags"
+                      ]
+                    },
+                    {
+                      "keys": "$L o c",
+                      "title": "Clean TOC picker",
+                      "desc": ":ObsidianTOCClean. Opens clean table-of-contents picker",
+                      "keywords": [
+                        "toc",
+                        "headings",
+                        "outline"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Daily/Weekly",
+                  "aliases": [
+                    "journal",
+                    "periodic"
+                  ],
+                  "children": [
+                    {
+                      "keys": "$L o t",
+                      "title": "Open today's daily note",
+                      "desc": ":Obsidian today",
+                      "keywords": [
+                        "daily",
+                        "journal"
+                      ]
+                    },
+                    {
+                      "keys": "$L o y",
+                      "title": "Open yesterday's daily note",
+                      "desc": ":Obsidian yesterday",
+                      "keywords": [
+                        "daily",
+                        "journal"
+                      ]
+                    },
+                    {
+                      "keys": "$L o m",
+                      "title": "Open tomorrow's daily note",
+                      "desc": ":Obsidian tomorrow",
+                      "keywords": [
+                        "daily",
+                        "journal"
+                      ]
+                    },
+                    {
+                      "keys": "$L w n",
+                      "title": "Open weekly note",
+                      "desc": ":ObsidianWeekly",
+                      "keywords": [
+                        "week",
+                        "journal"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Links",
+                  "aliases": [
+                    "backlinks"
+                  ],
+                  "children": [
+                    {
+                      "keys": "$L o l",
+                      "title": "Create link to note",
+                      "desc": ":Obsidian link. Links selection to an existing note",
+                      "keywords": [
+                        "wikilink"
+                      ]
+                    },
+                    {
+                      "keys": "$L o L",
+                      "title": "Create link to new note",
+                      "desc": ":Obsidian link_new",
+                      "keywords": [
+                        "wikilink",
+                        "new"
+                      ]
+                    },
+                    {
+                      "keys": "$L o b",
+                      "title": "Show backlinks",
+                      "desc": ":Obsidian backlinks",
+                      "keywords": [
+                        "references",
+                        "incoming"
+                      ]
+                    },
+                    {
+                      "keys": "$L o f",
+                      "title": "Follow link under cursor",
+                      "desc": ":Obsidian follow_link",
+                      "keywords": [
+                        "goto",
+                        "open",
+                        "jump"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Templates",
+                  "children": [
+                    {
+                      "keys": "$L o T",
+                      "title": "Insert template",
+                      "desc": ":Obsidian template",
+                      "keywords": [
+                        "snippet"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Window Mgmt",
+      "aliases": [
+        "wm",
+        "windows",
+        "tiling",
+        "system"
+      ],
+      "children": [
+        {
+          "name": "AeroSpace",
+          "aliases": [
+            "aerospace",
+            "tiling",
+            "window manager",
+            "wm"
+          ],
+          "source": "Aerospace.png",
+          "children": [
+            {
+              "name": "Focus",
+              "aliases": [
+                "navigation"
+              ],
+              "children": [
+                {
+                  "keys": "alt+h",
+                  "title": "Focus left",
+                  "keywords": [
+                    "window",
+                    "move focus"
+                  ]
+                },
+                {
+                  "keys": "alt+j",
+                  "title": "Focus down",
+                  "keywords": [
+                    "window",
+                    "move focus"
+                  ]
+                },
+                {
+                  "keys": "alt+k",
+                  "title": "Focus up",
+                  "keywords": [
+                    "window",
+                    "move focus"
+                  ]
+                },
+                {
+                  "keys": "alt+l",
+                  "title": "Focus right",
+                  "keywords": [
+                    "window",
+                    "move focus"
+                  ]
+                },
+                {
+                  "keys": "alt+tab",
+                  "title": "Last workspace",
+                  "desc": "Toggle back to the previously focused workspace",
+                  "keywords": [
+                    "back",
+                    "previous",
+                    "toggle"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Move Window",
+              "children": [
+                {
+                  "keys": "alt+shift+h",
+                  "title": "Move window left"
+                },
+                {
+                  "keys": "alt+shift+j",
+                  "title": "Move window down"
+                },
+                {
+                  "keys": "alt+shift+k",
+                  "title": "Move window up"
+                },
+                {
+                  "keys": "alt+shift+l",
+                  "title": "Move window right"
+                },
+                {
+                  "keys": "alt+shift+1-6",
+                  "title": "Move window to WS 1-6",
+                  "keywords": [
+                    "workspace",
+                    "send"
+                  ]
+                },
+                {
+                  "keys": "alt+shift+[letter]",
+                  "title": "Move window to WS B-Z",
+                  "keywords": [
+                    "workspace",
+                    "send"
+                  ]
+                },
+                {
+                  "keys": "alt+shift+tab",
+                  "title": "Move WS to next monitor",
+                  "desc": "Move the current workspace to the next monitor",
+                  "keywords": [
+                    "display",
+                    "screen"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Workspaces",
+              "children": [
+                {
+                  "keys": "alt+1",
+                  "title": "WS 1",
+                  "keywords": [
+                    "workspace",
+                    "monitor"
+                  ]
+                },
+                {
+                  "keys": "alt+2",
+                  "title": "WS 2",
+                  "keywords": [
+                    "workspace",
+                    "monitor"
+                  ]
+                },
+                {
+                  "keys": "alt+3",
+                  "title": "WS 3",
+                  "keywords": [
+                    "workspace",
+                    "laptop"
+                  ]
+                },
+                {
+                  "keys": "alt+4",
+                  "title": "WS 4",
+                  "keywords": [
+                    "workspace",
+                    "monitor"
+                  ]
+                },
+                {
+                  "keys": "alt+5",
+                  "title": "WS 5",
+                  "keywords": [
+                    "workspace",
+                    "monitor"
+                  ]
+                },
+                {
+                  "keys": "alt+6",
+                  "title": "WS 6",
+                  "keywords": [
+                    "workspace",
+                    "laptop"
+                  ]
+                },
+                {
+                  "keys": "alt+[letter]",
+                  "title": "WS B-Z",
+                  "desc": "Switch to a lettered workspace",
+                  "keywords": [
+                    "workspace"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Layout/Resize",
+              "children": [
+                {
+                  "keys": "alt+/",
+                  "title": "Toggle tiles H/V",
+                  "desc": "Toggle tiles layout horizontal/vertical",
+                  "keywords": [
+                    "orientation",
+                    "split"
+                  ]
+                },
+                {
+                  "keys": "alt+,",
+                  "title": "Toggle accordion H/V",
+                  "desc": "Toggle accordion layout horizontal/vertical",
+                  "keywords": [
+                    "orientation",
+                    "stack"
+                  ]
+                },
+                {
+                  "keys": "alt+shift+f",
+                  "title": "Almost maximize (float)",
+                  "keywords": [
+                    "fullscreen",
+                    "floating"
+                  ]
+                },
+                {
+                  "keys": "alt+-",
+                  "title": "Shrink (-50)",
+                  "keywords": [
+                    "resize",
+                    "smaller"
+                  ]
+                },
+                {
+                  "keys": "alt+=",
+                  "title": "Grow (+50)",
+                  "keywords": [
+                    "resize",
+                    "bigger"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Service Mode",
+              "children": [
+                {
+                  "keys": "alt+shift+;",
+                  "title": "Enter service mode",
+                  "keywords": [
+                    "mode"
+                  ]
+                },
+                {
+                  "keys": "esc",
+                  "title": "Reload config and exit",
+                  "desc": "In service mode",
+                  "keywords": [
+                    "reload",
+                    "config"
+                  ]
+                },
+                {
+                  "keys": "r",
+                  "title": "Flatten workspace tree",
+                  "desc": "In service mode",
+                  "keywords": [
+                    "reset",
+                    "layout"
+                  ]
+                },
+                {
+                  "keys": "f",
+                  "title": "Toggle floating/tiling",
+                  "desc": "In service mode",
+                  "keywords": [
+                    "float"
+                  ]
+                },
+                {
+                  "keys": "backspace",
+                  "title": "Close all but current",
+                  "desc": "In service mode",
+                  "keywords": [
+                    "close others",
+                    "windows"
+                  ]
+                },
+                {
+                  "keys": "alt+shift+h/j/k/l",
+                  "title": "Join with direction",
+                  "desc": "In service mode",
+                  "keywords": [
+                    "merge",
+                    "container"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Rectangle",
+          "aliases": [
+            "window snapping",
+            "resize windows",
+            "wm"
+          ],
+          "source": "Rectangle.png (Rectangle preferences screenshot)",
+          "children": [
+            {
+              "name": "Halves",
+              "children": [
+                {
+                  "keys": "ctrl+alt+,",
+                  "title": "Left half",
+                  "keywords": [
+                    "snap",
+                    "left"
+                  ]
+                },
+                {
+                  "keys": "ctrl+alt+.",
+                  "title": "Right half",
+                  "keywords": [
+                    "snap",
+                    "right"
+                  ]
+                },
+                {
+                  "keys": "ctrl+alt+space",
+                  "title": "Center half",
+                  "keywords": [
+                    "snap",
+                    "middle"
+                  ]
+                },
+                {
+                  "keys": "ctrl+alt+up",
+                  "title": "Top half",
+                  "desc": "Note: screenshot shows the same shortcut assigned to Move Up",
+                  "keywords": [
+                    "snap"
+                  ]
+                },
+                {
+                  "keys": "ctrl+alt+down",
+                  "title": "Bottom half",
+                  "desc": "Note: screenshot shows the same shortcut assigned to Move Down",
+                  "keywords": [
+                    "snap"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Corners",
+              "aliases": [
+                "quarters"
+              ],
+              "children": [
+                {
+                  "keys": "ctrl+alt+t",
+                  "title": "Top left",
+                  "keywords": [
+                    "corner",
+                    "quarter"
+                  ]
+                },
+                {
+                  "keys": "ctrl+alt+p",
+                  "title": "Top right",
+                  "keywords": [
+                    "corner",
+                    "quarter"
+                  ]
+                },
+                {
+                  "keys": "ctrl+alt+b",
+                  "title": "Bottom left",
+                  "keywords": [
+                    "corner",
+                    "quarter"
+                  ]
+                },
+                {
+                  "keys": "ctrl+alt+/",
+                  "title": "Bottom right",
+                  "keywords": [
+                    "corner",
+                    "quarter"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Size",
+              "aliases": [
+                "maximize"
+              ],
+              "children": [
+                {
+                  "keys": "ctrl+alt+enter",
+                  "title": "Maximize",
+                  "keywords": [
+                    "fullscreen",
+                    "fill"
+                  ]
+                },
+                {
+                  "keys": "ctrl+alt+shift+enter",
+                  "title": "Almost maximize",
+                  "keywords": [
+                    "large",
+                    "margin"
+                  ]
+                },
+                {
+                  "keys": "ctrl+alt+shift+up",
+                  "title": "Maximize height",
+                  "keywords": [
+                    "tall",
+                    "vertical"
+                  ]
+                },
+                {
+                  "keys": "ctrl+alt+-",
+                  "title": "Make smaller",
+                  "keywords": [
+                    "shrink",
+                    "resize"
+                  ]
+                },
+                {
+                  "keys": "ctrl+alt+=",
+                  "title": "Make larger",
+                  "keywords": [
+                    "grow",
+                    "resize"
+                  ]
+                },
+                {
+                  "keys": "ctrl+alt+c",
+                  "title": "Center",
+                  "keywords": [
+                    "middle"
+                  ]
+                },
+                {
+                  "keys": "ctrl+alt+backspace",
+                  "title": "Restore",
+                  "desc": "Restore the window to its size before the last Rectangle action",
+                  "keywords": [
+                    "undo",
+                    "revert",
+                    "original"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Displays/Move",
+              "children": [
+                {
+                  "keys": "ctrl+alt+]",
+                  "title": "Next display",
+                  "keywords": [
+                    "monitor",
+                    "screen"
+                  ]
+                },
+                {
+                  "keys": "ctrl+alt+[",
+                  "title": "Previous display",
+                  "keywords": [
+                    "monitor",
+                    "screen"
+                  ]
+                },
+                {
+                  "keys": "ctrl+alt+left",
+                  "title": "Move left",
+                  "keywords": [
+                    "nudge"
+                  ]
+                },
+                {
+                  "keys": "ctrl+alt+right",
+                  "title": "Move right",
+                  "keywords": [
+                    "nudge"
+                  ]
+                },
+                {
+                  "keys": "ctrl+alt+up",
+                  "title": "Move up",
+                  "desc": "Note: screenshot shows the same shortcut assigned to Top Half",
+                  "keywords": [
+                    "nudge"
+                  ]
+                },
+                {
+                  "keys": "ctrl+alt+down",
+                  "title": "Move down",
+                  "desc": "Note: screenshot shows the same shortcut assigned to Bottom Half",
+                  "keywords": [
+                    "nudge"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Thirds/Sixths",
+              "children": [
+                {
+                  "keys": "ctrl+alt+8",
+                  "title": "First third",
+                  "keywords": [
+                    "left third"
+                  ]
+                },
+                {
+                  "keys": "ctrl+alt+9",
+                  "title": "Center third",
+                  "keywords": [
+                    "middle third"
+                  ]
+                },
+                {
+                  "keys": "ctrl+alt+0",
+                  "title": "Last third",
+                  "keywords": [
+                    "right third"
+                  ]
+                },
+                {
+                  "keys": "ctrl+alt+j",
+                  "title": "First two thirds",
+                  "keywords": [
+                    "left"
+                  ]
+                },
+                {
+                  "keys": "ctrl+alt+k",
+                  "title": "Center two thirds",
+                  "keywords": [
+                    "middle"
+                  ]
+                },
+                {
+                  "keys": "ctrl+alt+l",
+                  "title": "Last two thirds",
+                  "keywords": [
+                    "right"
+                  ]
+                },
+                {
+                  "keys": "ctrl+alt+z",
+                  "title": "Top right sixth",
+                  "keywords": [
+                    "sixth"
+                  ]
+                },
+                {
+                  "keys": "ctrl+alt+pgdn",
+                  "title": "Bottom right sixth",
+                  "desc": "VERIFY: key glyph in screenshot is ambiguous (looked like a vertical arrow); pgdn is a guess",
+                  "keywords": [
+                    "sixth"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Browsers",
+      "aliases": [
+        "web",
+        "browser"
+      ],
+      "children": [
+        {
+          "name": "Firefox",
+          "aliases": [
+            "browser",
+            "extensions",
+            "add-ons"
+          ],
+          "source": "Firefox Keybinds.png (Manage Extension Shortcuts page)",
+          "children": [
+            {
+              "name": "Amazon Qk",
+              "aliases": [
+                "quick"
+              ],
+              "children": [
+                {
+                  "keys": "ctrl+q",
+                  "title": "Open the side panel",
+                  "keywords": [
+                    "sidebar",
+                    "assistant"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Dark Reader",
+              "aliases": [
+                "dark mode"
+              ],
+              "children": [
+                {
+                  "keys": "ctrl+shift+t",
+                  "title": "Toggle current site",
+                  "desc": "Toggle Dark Reader for the current site. Toggle extension and Theme generation mode are unassigned",
+                  "keywords": [
+                    "dark",
+                    "theme",
+                    "site"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Dup Tab",
+              "aliases": [
+                "duplicate"
+              ],
+              "children": [
+                {
+                  "keys": "ctrl+shift+d",
+                  "title": "Duplicate the current tab",
+                  "desc": "Duplicate to new window, Pop tab out, and New tab to the right are unassigned",
+                  "keywords": [
+                    "clone",
+                    "copy tab"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Isengard",
+              "aliases": [
+                "isengard",
+                "aws"
+              ],
+              "children": [
+                {
+                  "keys": "ctrl+shift+i",
+                  "title": "Activate toolbar button",
+                  "desc": "Opens the Isengard extension popup",
+                  "keywords": [
+                    "aws",
+                    "accounts",
+                    "console"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "tabdetach",
+              "aliases": [
+                "tabs",
+                "windows"
+              ],
+              "children": [
+                {
+                  "keys": "ctrl+cmd+,",
+                  "title": "Detach active tab to new window",
+                  "keywords": [
+                    "move",
+                    "pop out",
+                    "split"
+                  ]
+                },
+                {
+                  "keys": "ctrl+cmd+a",
+                  "title": "Attach tab to detached window",
+                  "keywords": [
+                    "move",
+                    "merge"
+                  ]
+                },
+                {
+                  "keys": "ctrl+cmd+m",
+                  "title": "Merge all tabs into one window",
+                  "desc": "Merge all open tabs in one window",
+                  "keywords": [
+                    "combine",
+                    "gather"
+                  ]
+                },
+                {
+                  "keys": "cmd+1",
+                  "title": "Switch to the first tab",
+                  "keywords": [
+                    "tab 1"
+                  ]
+                },
+                {
+                  "keys": "cmd+2",
+                  "title": "Switch to the second tab",
+                  "keywords": [
+                    "tab 2"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Notes",
+      "aliases": [
+        "obsidian",
+        "markdown",
+        "writing"
+      ],
+      "children": [
+        {
+          "name": "Obsidian",
+          "aliases": [
+            "markdown",
+            "notes"
+          ],
+          "source": "Callouts.png",
+          "children": [
+            {
+              "name": "Callouts",
+              "aliases": [
+                "admonitions",
+                "boxes"
+              ],
+              "desc": "Syntax: > [!type] Title, then > body lines. Append - to fold closed, + to fold open",
+              "children": [
+                {
+                  "literal": "> [!type]",
+                  "title": "Callout syntax",
+                  "desc": "Blockquote with [!type] on the first line. > [!type]- starts folded, > [!type]+ starts expanded",
+                  "keywords": [
+                    "syntax",
+                    "how to",
+                    "fold",
+                    "collapse"
+                  ]
+                },
+                {
+                  "literal": "[!abstract]",
+                  "title": "Abstract",
+                  "desc": "Also: summary, tldr",
+                  "keywords": [
+                    "summary",
+                    "tldr",
+                    "clipboard"
+                  ]
+                },
+                {
+                  "literal": "[!info]",
+                  "title": "Info",
+                  "keywords": [
+                    "information",
+                    "blue"
+                  ]
+                },
+                {
+                  "literal": "[!todo]",
+                  "title": "Todo",
+                  "keywords": [
+                    "task",
+                    "checkbox"
+                  ]
+                },
+                {
+                  "literal": "[!tip]",
+                  "title": "Tip",
+                  "desc": "Also: hint, important",
+                  "keywords": [
+                    "hint",
+                    "important",
+                    "flame"
+                  ]
+                },
+                {
+                  "literal": "[!success]",
+                  "title": "Success",
+                  "desc": "Also: check, done",
+                  "keywords": [
+                    "check",
+                    "done",
+                    "green"
+                  ]
+                },
+                {
+                  "literal": "[!question]",
+                  "title": "Question",
+                  "desc": "Also: help, faq",
+                  "keywords": [
+                    "help",
+                    "faq",
+                    "orange"
+                  ]
+                },
+                {
+                  "literal": "[!warning]",
+                  "title": "Warning",
+                  "desc": "Also: caution, attention",
+                  "keywords": [
+                    "caution",
+                    "attention",
+                    "orange"
+                  ]
+                },
+                {
+                  "literal": "[!failure]",
+                  "title": "Failure",
+                  "desc": "Also: fail, missing",
+                  "keywords": [
+                    "fail",
+                    "missing",
+                    "red"
+                  ]
+                },
+                {
+                  "literal": "[!danger]",
+                  "title": "Danger",
+                  "desc": "Also: error",
+                  "keywords": [
+                    "error",
+                    "red",
+                    "lightning"
+                  ]
+                },
+                {
+                  "literal": "[!bug]",
+                  "title": "Bug",
+                  "keywords": [
+                    "defect",
+                    "red"
+                  ]
+                },
+                {
+                  "literal": "[!example]",
+                  "title": "Example",
+                  "keywords": [
+                    "sample",
+                    "purple",
+                    "list"
+                  ]
+                },
+                {
+                  "literal": "[!quote]",
+                  "title": "Quote",
+                  "desc": "Also: cite",
+                  "keywords": [
+                    "cite",
+                    "citation",
+                    "grey"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reference",
+      "aliases": [
+        "syntax",
+        "ref"
+      ],
+      "children": [
+        {
+          "name": "Regex",
+          "aliases": [
+            "regular expressions",
+            "regexp",
+            "pattern"
+          ],
+          "source": "Regex.png (CoderPad Regex Cheat Sheet)",
+          "children": [
+            {
+              "name": "Quantifiers",
+              "children": [
+                {
+                  "literal": "a|b",
+                  "title": "Alternation: a or b",
+                  "desc": "Match either a or b",
+                  "keywords": [
+                    "or",
+                    "either",
+                    "pipe"
+                  ]
+                },
+                {
+                  "literal": "?",
+                  "title": "Zero or one",
+                  "desc": "Optional. (Source sheet mislabels this as 'a or b')",
+                  "keywords": [
+                    "optional",
+                    "maybe"
+                  ]
+                },
+                {
+                  "literal": "+",
+                  "title": "One or more",
+                  "keywords": [
+                    "repeat",
+                    "plus"
+                  ]
+                },
+                {
+                  "literal": "*",
+                  "title": "Zero or more",
+                  "keywords": [
+                    "repeat",
+                    "star",
+                    "any"
+                  ]
+                },
+                {
+                  "literal": "*?",
+                  "title": "Zero or more, lazy",
+                  "desc": "Zero or more, but stop after first match",
+                  "keywords": [
+                    "non-greedy",
+                    "lazy",
+                    "minimal"
+                  ]
+                },
+                {
+                  "literal": "{N}",
+                  "title": "Exactly N times",
+                  "desc": "Where N is a number",
+                  "keywords": [
+                    "count",
+                    "repeat"
+                  ]
+                },
+                {
+                  "literal": "{N,M}",
+                  "title": "From N to M times",
+                  "desc": "Where N and M are numbers",
+                  "keywords": [
+                    "range",
+                    "count",
+                    "repeat"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Tokens",
+              "aliases": [
+                "general tokens",
+                "classes"
+              ],
+              "children": [
+                {
+                  "literal": ".",
+                  "title": "Any character",
+                  "keywords": [
+                    "dot",
+                    "wildcard"
+                  ]
+                },
+                {
+                  "literal": "\\n",
+                  "title": "Newline character",
+                  "keywords": [
+                    "line break"
+                  ]
+                },
+                {
+                  "literal": "\\t",
+                  "title": "Tab character"
+                },
+                {
+                  "literal": "\\s",
+                  "title": "Any whitespace",
+                  "desc": "Including \\t, \\n, etc",
+                  "keywords": [
+                    "space",
+                    "blank"
+                  ]
+                },
+                {
+                  "literal": "\\S",
+                  "title": "Any non-whitespace"
+                },
+                {
+                  "literal": "\\w",
+                  "title": "Any word character",
+                  "desc": "Upper/lowercase letters, 0-9, underscore",
+                  "keywords": [
+                    "alphanumeric",
+                    "letter"
+                  ]
+                },
+                {
+                  "literal": "\\W",
+                  "title": "Any non-word character",
+                  "keywords": [
+                    "punctuation",
+                    "symbol"
+                  ]
+                },
+                {
+                  "literal": "\\b",
+                  "title": "Word boundary",
+                  "desc": "Matches between characters",
+                  "keywords": [
+                    "edge",
+                    "whole word"
+                  ]
+                },
+                {
+                  "literal": "\\B",
+                  "title": "Non-word boundary"
+                },
+                {
+                  "literal": "^",
+                  "title": "Start of line",
+                  "keywords": [
+                    "anchor",
+                    "beginning",
+                    "caret"
+                  ]
+                },
+                {
+                  "literal": "$",
+                  "title": "End of line",
+                  "keywords": [
+                    "anchor",
+                    "dollar"
+                  ]
+                },
+                {
+                  "literal": "\\\\",
+                  "title": "Literal backslash",
+                  "desc": "The literal character \\",
+                  "keywords": [
+                    "escape"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Char Sets",
+              "aliases": [
+                "pattern collections",
+                "brackets"
+              ],
+              "children": [
+                {
+                  "literal": "[A-Z]",
+                  "title": "Any uppercase letter",
+                  "desc": "Any character from A to Z",
+                  "keywords": [
+                    "range",
+                    "capital"
+                  ]
+                },
+                {
+                  "literal": "[a-z]",
+                  "title": "Any lowercase letter",
+                  "desc": "Any character from a to z",
+                  "keywords": [
+                    "range"
+                  ]
+                },
+                {
+                  "literal": "[0-9]",
+                  "title": "Any digit",
+                  "desc": "Match any number",
+                  "keywords": [
+                    "number",
+                    "numeric"
+                  ]
+                },
+                {
+                  "literal": "[asdf]",
+                  "title": "Any listed character",
+                  "desc": "Match any character that is a, s, d, or f",
+                  "keywords": [
+                    "set",
+                    "one of"
+                  ]
+                },
+                {
+                  "literal": "[^asdf]",
+                  "title": "Any character not listed",
+                  "desc": "Match any character that is not a, s, d, or f",
+                  "keywords": [
+                    "negated",
+                    "exclude",
+                    "not"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Flags",
+              "aliases": [
+                "modifiers"
+              ],
+              "children": [
+                {
+                  "literal": "g",
+                  "title": "Global",
+                  "desc": "Match more than once",
+                  "keywords": [
+                    "all"
+                  ]
+                },
+                {
+                  "literal": "m",
+                  "title": "Multiline",
+                  "desc": "Force $ and ^ to match each newline individually",
+                  "keywords": [
+                    "lines"
+                  ]
+                },
+                {
+                  "literal": "i",
+                  "title": "Case-insensitive",
+                  "keywords": [
+                    "ignore case"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Groups",
+              "aliases": [
+                "capture",
+                "backreference"
+              ],
+              "children": [
+                {
+                  "literal": "( ... )",
+                  "title": "Capture group",
+                  "keywords": [
+                    "parentheses"
+                  ]
+                },
+                {
+                  "literal": "(?: ... )",
+                  "title": "Non-capture group",
+                  "keywords": [
+                    "grouping only"
+                  ]
+                },
+                {
+                  "literal": "(?<name> ... )",
+                  "title": "Named capture group",
+                  "desc": "Group is called name",
+                  "keywords": [
+                    "named"
+                  ]
+                },
+                {
+                  "literal": "\\k<name>",
+                  "title": "Named back reference",
+                  "desc": "Reference named capture group name in the query",
+                  "keywords": [
+                    "backref",
+                    "reuse"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Lookaround",
+              "aliases": [
+                "lookahead",
+                "lookbehind"
+              ],
+              "children": [
+                {
+                  "literal": "(?! ... )",
+                  "title": "Negative lookahead",
+                  "keywords": [
+                    "not followed by"
+                  ]
+                },
+                {
+                  "literal": "(?= ... )",
+                  "title": "Positive lookahead",
+                  "keywords": [
+                    "followed by"
+                  ]
+                },
+                {
+                  "literal": "(?<! ... )",
+                  "title": "Negative lookbehind",
+                  "keywords": [
+                    "not preceded by"
+                  ]
+                },
+                {
+                  "literal": "(?<= ... )",
+                  "title": "Positive lookbehind",
+                  "keywords": [
+                    "preceded by"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Keyboard",
+      "aliases": [
+        "lily58",
+        "qmk",
+        "hardware"
+      ],
+      "children": [
+        {
+          "name": "Lily58 R2G",
+          "aliases": [
+            "keyboard",
+            "qmk",
+            "firmware",
+            "layers"
+          ],
+          "source": "lily58.jpg (keymap poster)",
+          "children": [
+            {
+              "name": "Layers",
+              "children": [
+                {
+                  "keys": "FN1",
+                  "title": "FN1 layer (right thumb, hold)",
+                  "desc": "Tap = space. Layer: arrows on w/a/s/d, BRI-/BRI+, SEL left/right on 4/5, media prev/next/play, VOL+/-, RGB toggle/mode/hue/sat/val, select up/down dance, Home/End on ctrl/alt thumbs, backtick",
+                  "keywords": [
+                    "layer",
+                    "space",
+                    "arrows",
+                    "media",
+                    "volume"
+                  ]
+                },
+                {
+                  "keys": "FN2",
+                  "title": "FN2 layer (left thumb, hold)",
+                  "desc": "Tap = space. Layer: F1-F12, PgUp, R/G/B underglow tuning, SCR screen toggle on right thumb space",
+                  "keywords": [
+                    "layer",
+                    "space",
+                    "function keys",
+                    "f-keys"
+                  ]
+                },
+                {
+                  "keys": "FN1+w",
+                  "title": "Arrow up",
+                  "desc": "FN1 + a/s/d = left/down/right",
+                  "keywords": [
+                    "arrows",
+                    "navigation"
+                  ]
+                },
+                {
+                  "keys": "FN1+4",
+                  "title": "Select word left",
+                  "desc": "Sends Option+Shift+Left (macOS select-word). FN1+5 selects word right",
+                  "keywords": [
+                    "selection",
+                    "highlight"
+                  ]
+                },
+                {
+                  "keys": "FN1+ctrl",
+                  "title": "Home",
+                  "desc": "FN1 + alt thumb = End",
+                  "keywords": [
+                    "line start",
+                    "line end"
+                  ]
+                },
+                {
+                  "keys": "FN2+1",
+                  "title": "F1",
+                  "desc": "FN2 + 1..0 = F1-F10, FN2 + q/w = F11/F12",
+                  "keywords": [
+                    "function keys"
+                  ]
+                },
+                {
+                  "keys": "FN2+pgdn",
+                  "title": "PgUp",
+                  "desc": "Same physical key (next to the left thumb cluster) sends PgDn on the base layer with no FN held; holding FN2 flips it to PgUp instead",
+                  "keywords": [
+                    "page down",
+                    "page up",
+                    "scroll",
+                    "navigation",
+                    "invert"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Features",
+              "aliases": [
+                "tricks",
+                "combos"
+              ],
+              "children": [
+                {
+                  "keys": "esc",
+                  "title": "Grave Escape",
+                  "desc": "Tap = Esc. Shift = tilde ~. Cmd (held) = macOS App Switcher",
+                  "keywords": [
+                    "gesc",
+                    "tilde",
+                    "app switcher"
+                  ]
+                },
+                {
+                  "keys": "-",
+                  "title": "Minus / Equals Dance",
+                  "desc": "Tap sends -, hold sends = (Shift gives _ / +)",
+                  "keywords": [
+                    "tap dance",
+                    "equals",
+                    "plus"
+                  ]
+                },
+                {
+                  "keys": "CW",
+                  "title": "Caps Word Dance",
+                  "desc": "1/2/3 taps hold Caps Word across N words. A hold latches real Caps Lock. A later tap, or pressing Enter, cancels whichever is active",
+                  "keywords": [
+                    "caps lock",
+                    "caps word",
+                    "tap dance",
+                    "uppercase"
+                  ]
+                },
+                {
+                  "keys": "[",
+                  "title": "Space-Cadet Shift",
+                  "desc": "Tap sends [ or ]. Hold = Shift. Hold one side and tap the other for { / }",
+                  "keywords": [
+                    "shift",
+                    "brackets",
+                    "braces"
+                  ]
+                },
+                {
+                  "keys": "enter",
+                  "title": "Delayed Enter",
+                  "desc": "Enter only registers once held past 100ms, filtering accidental taps. Its left mirror is PgDn (FN2 flips it to PgUp). Also ends Caps Word the moment it fires",
+                  "keywords": [
+                    "debounce",
+                    "hold",
+                    "accidental",
+                    "caps word"
+                  ]
+                },
+                {
+                  "keys": "ctrl+alt",
+                  "title": "Apple Fn (Globe) key",
+                  "desc": "Ctrl+Alt held together (thumb keys) sends the real macOS Fn/Globe key. Same thumb spot on FN1 sends Home / End",
+                  "keywords": [
+                    "globe",
+                    "fn",
+                    "emoji",
+                    "dictation"
+                  ]
+                },
+                {
+                  "keys": "z+x+c",
+                  "title": "Lock screen",
+                  "desc": "Z + X + C struck together sends Ctrl+Cmd+Q (macOS lock screen)",
+                  "keywords": [
+                    "combo",
+                    "lock",
+                    "sleep"
+                  ]
+                },
+                {
+                  "keys": "FN2+r",
+                  "title": "Underglow red +16",
+                  "desc": "FN2 + R / G / B each bump that underglow color channel by 16, live, wrapping 255 to 0",
+                  "keywords": [
+                    "rgb",
+                    "led",
+                    "color",
+                    "green",
+                    "blue"
+                  ]
+                },
+                {
+                  "keys": "FN2+space",
+                  "title": "Screen toggle",
+                  "desc": "Hold FN2, tap the right thumb space: both TFT screens swap between the ghost mascot UI and the stock display",
+                  "keywords": [
+                    "display",
+                    "tft",
+                    "mascot",
+                    "oled"
+                  ]
+                },
+                {
+                  "keys": "FN1+pgdn",
+                  "title": "Select paragraph down / up",
+                  "desc": "Tap dance on FN1's old PgDn slot. Tap sends Option+Shift+Down, double tap sends Option+Shift+Up (macOS select-to-next/previous-paragraph). Double tap fires the instant the second press lands, no waiting",
+                  "keywords": [
+                    "select",
+                    "selection",
+                    "paragraph",
+                    "tap dance",
+                    "highlight"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Ploopy Adept",
+          "aliases": [
+            "ploopy",
+            "trackball",
+            "mouse",
+            "madromys"
+          ],
+          "source": "keyboards/ploopyco/madromys/keymaps/master_map/keymap.c",
+          "desc": "6-button trackball: 4 top buttons, 2 bottom. Bottom-right held = DPI layer",
+          "children": [
+            {
+              "name": "Buttons",
+              "children": [
+                {
+                  "keys": "cmd+c",
+                  "title": "Copy",
+                  "desc": "Top-far-left button",
+                  "keywords": [
+                    "copy",
+                    "clipboard"
+                  ],
+                  "ploopy_btn": 0
+                },
+                {
+                  "keys": "cmd+v",
+                  "title": "Paste",
+                  "desc": "Top-left button, tap",
+                  "keywords": [
+                    "paste",
+                    "clipboard"
+                  ],
+                  "ploopy_btn": 1
+                },
+                {
+                  "keys": "cmd+opt+c",
+                  "title": "Copy with Option",
+                  "desc": "Top-left button, hold",
+                  "keywords": [
+                    "copy",
+                    "clipboard"
+                  ],
+                  "ploopy_btn": 1
+                },
+                {
+                  "keys": "cmd+v enter",
+                  "title": "Paste and confirm",
+                  "desc": "Top-left button, double-tap — pastes then presses Enter",
+                  "keywords": [
+                    "paste",
+                    "confirm"
+                  ],
+                  "ploopy_btn": 1
+                },
+                {
+                  "literal": "top-right (hold)",
+                  "title": "Drag scroll",
+                  "desc": "Scroll by moving the trackball instead of pointing, while held",
+                  "keywords": [
+                    "scroll",
+                    "trackball"
+                  ],
+                  "ploopy_btn": 2
+                },
+                {
+                  "keys": "ctrl+cmd+shift+4",
+                  "title": "Screenshot (selection)",
+                  "desc": "Top-far-right button — opens the macOS selection screenshot tool",
+                  "keywords": [
+                    "screenshot",
+                    "capture"
+                  ],
+                  "ploopy_btn": 3
+                },
+                {
+                  "literal": "bottom-left",
+                  "title": "Left click",
+                  "keywords": [
+                    "primary",
+                    "click"
+                  ],
+                  "ploopy_btn": 4
+                },
+                {
+                  "literal": "bottom-right (tap)",
+                  "title": "Right click",
+                  "keywords": [
+                    "secondary",
+                    "click"
+                  ],
+                  "ploopy_btn": 5
+                },
+                {
+                  "literal": "bottom-right (hold)",
+                  "title": "DPI layer",
+                  "desc": "Hold to reach DPI Up/Down and Back/Forward on the top row",
+                  "keywords": [
+                    "layer",
+                    "dpi"
+                  ],
+                  "ploopy_btn": 5
+                }
+              ]
+            },
+            {
+              "name": "DPI Layer",
+              "desc": "Held via the bottom-right button",
+              "children": [
+                {
+                  "literal": "top-left",
+                  "title": "DPI down",
+                  "desc": "Steps down one preset, clamped at the minimum (no wraparound)",
+                  "keywords": [
+                    "sensitivity",
+                    "speed"
+                  ],
+                  "ploopy_btn": 1
+                },
+                {
+                  "literal": "top-right",
+                  "title": "DPI up",
+                  "desc": "Steps up one preset, clamped at the maximum (no wraparound)",
+                  "keywords": [
+                    "sensitivity",
+                    "speed"
+                  ],
+                  "ploopy_btn": 2
+                },
+                {
+                  "keys": "cmd+[",
+                  "title": "Back",
+                  "desc": "Top-far-left button — browser/Finder back",
+                  "keywords": [
+                    "navigate",
+                    "history"
+                  ],
+                  "ploopy_btn": 0
+                },
+                {
+                  "keys": "cmd+]",
+                  "title": "Forward",
+                  "desc": "Top-far-right button — browser/Finder forward",
+                  "keywords": [
+                    "navigate",
+                    "history"
+                  ],
+                  "ploopy_btn": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "macOS",
+      "aliases": [
+        "mac",
+        "system",
+        "os"
+      ],
+      "source": "support.apple.com/en-us/102650",
+      "children": [
+        {
+          "name": "Window & Apps",
+          "children": [
+            {
+              "keys": "cmd+space",
+              "title": "Spotlight search",
+              "keywords": [
+                "search",
+                "launch"
+              ]
+            },
+            {
+              "keys": "cmd+tab",
+              "title": "Switch apps",
+              "desc": "Switch to the next most recently used app",
+              "keywords": [
+                "switcher",
+                "apps"
+              ]
+            },
+            {
+              "keys": "cmd+`",
+              "title": "Switch windows in app",
+              "desc": "Cycle windows of the frontmost app",
+              "keywords": [
+                "switcher",
+                "windows"
+              ]
+            },
+            {
+              "keys": "cmd+q",
+              "title": "Quit app",
+              "keywords": [
+                "close",
+                "exit"
+              ]
+            },
+            {
+              "keys": "cmd+w",
+              "title": "Close window",
+              "keywords": [
+                "close"
+              ]
+            },
+            {
+              "keys": "cmd+h",
+              "title": "Hide app",
+              "keywords": [
+                "hide"
+              ]
+            },
+            {
+              "keys": "opt+cmd+h",
+              "title": "Hide other apps",
+              "keywords": [
+                "hide"
+              ]
+            },
+            {
+              "keys": "cmd+m",
+              "title": "Minimize window",
+              "keywords": [
+                "minimize"
+              ]
+            },
+            {
+              "keys": "opt+cmd+esc",
+              "title": "Force quit app",
+              "desc": "Opens the Force Quit dialog",
+              "keywords": [
+                "crash",
+                "kill",
+                "unresponsive"
+              ]
+            },
+            {
+              "keys": "cmd+,",
+              "title": "App settings",
+              "desc": "Opens the frontmost app's preferences",
+              "keywords": [
+                "preferences",
+                "settings"
+              ]
+            },
+            {
+              "keys": "ctrl+cmd+f",
+              "title": "Toggle full screen",
+              "keywords": [
+                "fullscreen"
+              ]
+            },
+            {
+              "keys": "ctrl+up",
+              "title": "Mission Control",
+              "keywords": [
+                "expose",
+                "overview",
+                "spaces"
+              ]
+            },
+            {
+              "keys": "ctrl+down",
+              "title": "App windows",
+              "desc": "Show all windows of the frontmost app (App Exposé)",
+              "keywords": [
+                "expose",
+                "overview"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Screenshots",
+          "children": [
+            {
+              "keys": "cmd+shift+3",
+              "title": "Screenshot (full screen)",
+              "keywords": [
+                "capture",
+                "screen"
+              ]
+            },
+            {
+              "keys": "cmd+shift+4",
+              "title": "Screenshot (selection)",
+              "keywords": [
+                "capture",
+                "selection"
+              ]
+            },
+            {
+              "keys": "cmd+shift+5",
+              "title": "Screenshot / recording options",
+              "desc": "Opens the on-screen capture toolbar (screenshot and screen recording, timed and manual)",
+              "keywords": [
+                "capture",
+                "record",
+                "video"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Sleep/Power",
+          "children": [
+            {
+              "keys": "ctrl+cmd+q",
+              "title": "Lock screen",
+              "desc": "Same shortcut this keyboard's Z+X+C combo sends — see Keyboard > Lily58 R2G",
+              "keywords": [
+                "lock"
+              ]
+            },
+            {
+              "literal": "ctrl+shift+power",
+              "title": "Sleep displays",
+              "desc": "Older Macs with a dedicated Eject key used ctrl+shift+eject instead",
+              "keywords": [
+                "sleep",
+                "display"
+              ]
+            },
+            {
+              "keys": "shift+cmd+q",
+              "title": "Log out",
+              "keywords": [
+                "logout",
+                "switch user"
+              ]
+            },
+            {
+              "keys": "opt+shift+cmd+q",
+              "title": "Log out immediately",
+              "desc": "Skips the confirmation dialog",
+              "keywords": [
+                "logout"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Finder",
+          "children": [
+            {
+              "keys": "shift+cmd+n",
+              "title": "New folder",
+              "keywords": [
+                "create"
+              ]
+            },
+            {
+              "keys": "cmd+delete",
+              "title": "Move to Trash",
+              "keywords": [
+                "delete",
+                "remove"
+              ]
+            },
+            {
+              "keys": "shift+cmd+delete",
+              "title": "Empty Trash",
+              "keywords": [
+                "delete"
+              ]
+            },
+            {
+              "keys": "shift+cmd+h",
+              "title": "Home folder",
+              "keywords": [
+                "navigate"
+              ]
+            },
+            {
+              "keys": "shift+cmd+d",
+              "title": "Desktop folder",
+              "keywords": [
+                "navigate"
+              ]
+            },
+            {
+              "keys": "cmd+i",
+              "title": "Get Info",
+              "keywords": [
+                "properties",
+                "metadata"
+              ]
+            },
+            {
+              "keys": "cmd+d",
+              "title": "Duplicate",
+              "keywords": [
+                "copy"
+              ]
+            },
+            {
+              "keys": "space",
+              "title": "Quick Look",
+              "desc": "Preview the selected file",
+              "keywords": [
+                "preview"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Text Edit",
+          "children": [
+            {
+              "keys": "cmd+z",
+              "title": "Undo",
+              "keywords": [
+                "undo"
+              ]
+            },
+            {
+              "keys": "shift+cmd+z",
+              "title": "Redo",
+              "keywords": [
+                "redo"
+              ]
+            },
+            {
+              "keys": "opt+backspace",
+              "title": "Delete word backward",
+              "keywords": [
+                "delete",
+                "word"
+              ]
+            },
+            {
+              "keys": "cmd+left",
+              "title": "Move to line start",
+              "keywords": [
+                "line"
+              ]
+            },
+            {
+              "keys": "cmd+right",
+              "title": "Move to line end",
+              "keywords": [
+                "line"
+              ]
+            },
+            {
+              "keys": "cmd+up",
+              "title": "Move to document start",
+              "keywords": [
+                "document"
+              ]
+            },
+            {
+              "keys": "cmd+down",
+              "title": "Move to document end",
+              "keywords": [
+                "document"
+              ]
+            },
+            {
+              "keys": "opt+left",
+              "title": "Move to previous word",
+              "keywords": [
+                "word"
+              ]
+            },
+            {
+              "keys": "opt+right",
+              "title": "Move to next word",
+              "keywords": [
+                "word"
+              ]
+            },
+            {
+              "keys": "shift+cmd+left",
+              "title": "Select to line start",
+              "keywords": [
+                "selection"
+              ]
+            },
+            {
+              "keys": "shift+cmd+right",
+              "title": "Select to line end",
+              "keywords": [
+                "selection"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Globe/Fn",
+          "aliases": [
+            "fn key",
+            "globe key"
+          ],
+          "desc": "This keyboard's own AP_FN combo (Ctrl+Alt thumbs, see Keyboard > Lily58 R2G > Advanced Features) sends the real hardware Globe/Fn signal, so all of these work from it directly",
+          "children": [
+            {
+              "keys": "globe",
+              "title": "Emoji & Symbols picker",
+              "desc": "Tap once. Also: ctrl+cmd+space",
+              "keywords": [
+                "emoji",
+                "symbols"
+              ]
+            },
+            {
+              "keys": "globe+e",
+              "title": "Character Viewer",
+              "desc": "The fuller symbol/character panel, as opposed to the quick emoji popup above",
+              "keywords": [
+                "emoji",
+                "symbols",
+                "unicode"
+              ]
+            },
+            {
+              "keys": "globe+d",
+              "title": "Start/stop dictation",
+              "desc": "Also: press Globe/Fn twice quickly (older default, configurable under Keyboard settings > Press fn key to)",
+              "keywords": [
+                "dictation",
+                "voice",
+                "speech"
+              ]
+            },
+            {
+              "keys": "globe+h",
+              "title": "Show desktop",
+              "desc": "Also: F11",
+              "keywords": [
+                "desktop"
+              ]
+            },
+            {
+              "keys": "globe+a",
+              "title": "Show/hide Dock",
+              "keywords": [
+                "dock"
+              ]
+            },
+            {
+              "keys": "globe+c",
+              "title": "Show/hide Control Center",
+              "keywords": [
+                "control center"
+              ]
+            },
+            {
+              "keys": "globe+n",
+              "title": "Show/hide Notification Center",
+              "keywords": [
+                "notifications"
+              ]
+            },
+            {
+              "keys": "globe+shift+a",
+              "title": "Show/hide Launchpad",
+              "keywords": [
+                "apps",
+                "launchpad"
+              ]
+            },
+            {
+              "keys": "globe+q",
+              "title": "Quick Note",
+              "keywords": [
+                "note"
+              ]
+            },
+            {
+              "keys": "globe+delete",
+              "title": "Forward delete",
+              "desc": "Same as this keyboard's Globe+Backspace",
+              "keywords": [
+                "delete",
+                "forward"
+              ]
+            },
+            {
+              "keys": "globe+up",
+              "title": "Page up",
+              "keywords": [
+                "scroll",
+                "page"
+              ]
+            },
+            {
+              "keys": "globe+down",
+              "title": "Page down",
+              "keywords": [
+                "scroll",
+                "page"
+              ]
+            },
+            {
+              "keys": "globe+left",
+              "title": "Home",
+              "desc": "Same as this keyboard's FN1 ctrl-thumb key",
+              "keywords": [
+                "line start",
+                "document start"
+              ]
+            },
+            {
+              "keys": "globe+right",
+              "title": "End",
+              "desc": "Same as this keyboard's FN1 alt-thumb key",
+              "keywords": [
+                "line end",
+                "document end"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Messengers",
+      "aliases": [
+        "chat",
+        "communication",
+        "messaging"
+      ],
+      "children": [
+        {
+          "name": "Slack",
+          "aliases": [
+            "chat",
+            "team chat"
+          ],
+          "source": "slack.com/help/articles/201374536-Slack-keyboard-shortcuts",
+          "children": [
+            {
+              "name": "Navigation",
+              "children": [
+                {
+                  "keys": "cmd+k",
+                  "title": "Quick switcher",
+                  "desc": "Jump to any channel, DM, or workflow",
+                  "keywords": [
+                    "jump",
+                    "find",
+                    "go to"
+                  ]
+                },
+                {
+                  "keys": "opt+up",
+                  "title": "Previous channel/DM",
+                  "keywords": [
+                    "prev"
+                  ]
+                },
+                {
+                  "keys": "opt+down",
+                  "title": "Next channel/DM"
+                },
+                {
+                  "keys": "opt+shift+up",
+                  "title": "Previous unread channel/DM"
+                },
+                {
+                  "keys": "opt+shift+down",
+                  "title": "Next unread channel/DM"
+                },
+                {
+                  "keys": "cmd+[",
+                  "title": "Back in history",
+                  "keywords": [
+                    "browser back"
+                  ]
+                },
+                {
+                  "keys": "cmd+]",
+                  "title": "Forward in history"
+                },
+                {
+                  "keys": "cmd+g",
+                  "title": "Start search"
+                },
+                {
+                  "keys": "cmd+f",
+                  "title": "Search current conversation"
+                },
+                {
+                  "keys": "cmd+shift+a",
+                  "title": "Open All Unreads view"
+                },
+                {
+                  "keys": "cmd+j",
+                  "title": "Jump to most recent unread"
+                },
+                {
+                  "keys": "cmd+shift+k",
+                  "title": "Browse DMs",
+                  "keywords": [
+                    "direct message"
+                  ]
+                },
+                {
+                  "keys": "cmd+shift+l",
+                  "title": "Browse channels"
+                },
+                {
+                  "keys": "cmd+shift+t",
+                  "title": "Open Threads view"
+                }
+              ]
+            },
+            {
+              "name": "Messages",
+              "children": [
+                {
+                  "keys": "cmd+n",
+                  "title": "Compose new message"
+                },
+                {
+                  "keys": "cmd+shift+enter",
+                  "title": "Create snippet",
+                  "keywords": [
+                    "code",
+                    "paste"
+                  ]
+                },
+                {
+                  "keys": "r",
+                  "title": "Add emoji reaction",
+                  "desc": "While hovering a message"
+                },
+                {
+                  "keys": "t",
+                  "title": "Open/reply in thread",
+                  "desc": "Also: → while hovering a message"
+                },
+                {
+                  "keys": "e",
+                  "title": "Edit message",
+                  "desc": "While hovering your own message"
+                },
+                {
+                  "keys": "backspace",
+                  "title": "Delete message",
+                  "desc": "While hovering your own message"
+                },
+                {
+                  "keys": "f",
+                  "title": "Forward message"
+                },
+                {
+                  "keys": "p",
+                  "title": "Pin/unpin message"
+                },
+                {
+                  "keys": "esc",
+                  "title": "Mark current conversation read"
+                },
+                {
+                  "keys": "shift+esc",
+                  "title": "Mark all conversations read",
+                  "keywords": [
+                    "everything"
+                  ]
+                },
+                {
+                  "keys": "cmd+z",
+                  "title": "Undo send",
+                  "desc": "Briefly, right after sending"
+                }
+              ]
+            },
+            {
+              "name": "Format",
+              "aliases": [
+                "formatting",
+                "markdown"
+              ],
+              "children": [
+                {
+                  "keys": "cmd+b",
+                  "title": "Bold"
+                },
+                {
+                  "keys": "cmd+i",
+                  "title": "Italicize"
+                },
+                {
+                  "keys": "cmd+u",
+                  "title": "Underline"
+                },
+                {
+                  "keys": "cmd+shift+x",
+                  "title": "Strikethrough"
+                },
+                {
+                  "keys": "cmd+shift+c",
+                  "title": "Inline code"
+                },
+                {
+                  "keys": "cmd+opt+shift+c",
+                  "title": "Code block"
+                },
+                {
+                  "keys": "shift+enter",
+                  "title": "New line",
+                  "desc": "Without sending"
+                },
+                {
+                  "keys": "cmd+shift+8",
+                  "title": "Bulleted list"
+                },
+                {
+                  "keys": "cmd+shift+7",
+                  "title": "Numbered list"
+                }
+              ]
+            },
+            {
+              "name": "Workspace",
+              "children": [
+                {
+                  "keys": "cmd+shift+h",
+                  "title": "Start/join huddle"
+                },
+                {
+                  "keys": "cmd+shift+space",
+                  "title": "Toggle huddle mute"
+                },
+                {
+                  "keys": "cmd+,",
+                  "title": "Preferences"
+                },
+                {
+                  "keys": "cmd+shift+y",
+                  "title": "Set status"
+                },
+                {
+                  "keys": "cmd+shift+d",
+                  "title": "Toggle Do Not Disturb"
+                },
+                {
+                  "keys": "cmd+w",
+                  "title": "Close window"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Outlook",
+          "aliases": [
+            "mail",
+            "email",
+            "microsoft outlook"
+          ],
+          "source": "support.microsoft.com/en-us/accessibility/outlook/mac/keyboard-shortcuts-in-outlook-for-mac",
+          "children": [
+            {
+              "name": "Navigation",
+              "children": [
+                {
+                  "keys": "cmd+1",
+                  "title": "Mail view"
+                },
+                {
+                  "keys": "cmd+2",
+                  "title": "Calendar view"
+                },
+                {
+                  "keys": "cmd+3",
+                  "title": "Contacts view"
+                },
+                {
+                  "keys": "cmd+4",
+                  "title": "Favorites pane"
+                },
+                {
+                  "keys": "cmd+,",
+                  "title": "Preferences"
+                },
+                {
+                  "keys": "cmd+w",
+                  "title": "Close window"
+                }
+              ]
+            },
+            {
+              "name": "Mail",
+              "children": [
+                {
+                  "keys": "cmd+n",
+                  "title": "New message"
+                },
+                {
+                  "keys": "cmd+enter",
+                  "title": "Send message"
+                },
+                {
+                  "keys": "cmd+r",
+                  "title": "Reply"
+                },
+                {
+                  "keys": "shift+cmd+r",
+                  "title": "Reply all"
+                },
+                {
+                  "keys": "cmd+j",
+                  "title": "Forward"
+                },
+                {
+                  "keys": "cmd+e",
+                  "title": "Attach file"
+                },
+                {
+                  "keys": "cmd+shift+j",
+                  "title": "Mark as junk"
+                },
+                {
+                  "keys": "backspace",
+                  "title": "Delete"
+                },
+                {
+                  "keys": "cmd+t",
+                  "title": "Mark as read"
+                },
+                {
+                  "keys": "shift+cmd+t",
+                  "title": "Mark as unread"
+                },
+                {
+                  "keys": "ctrl+e",
+                  "title": "Archive"
+                },
+                {
+                  "literal": "⌘+",
+                  "title": "Increase text size",
+                  "desc": "⌘- decreases it"
+                }
+              ]
+            },
+            {
+              "name": "Search",
+              "children": [
+                {
+                  "keys": "cmd+f",
+                  "title": "Find text in item"
+                },
+                {
+                  "keys": "opt+cmd+f",
+                  "title": "Search current folder"
+                },
+                {
+                  "keys": "shift+cmd+f",
+                  "title": "Advanced search"
+                }
+              ]
+            },
+            {
+              "name": "Calendar",
+              "children": [
+                {
+                  "keys": "cmd+2",
+                  "title": "Open calendar"
+                },
+                {
+                  "keys": "cmd+n",
+                  "title": "New appointment"
+                },
+                {
+                  "keys": "cmd+t",
+                  "title": "Go to today"
+                },
+                {
+                  "keys": "cmd+opt+left",
+                  "title": "Previous period"
+                },
+                {
+                  "keys": "cmd+opt+right",
+                  "title": "Next period"
+                }
+              ]
+            },
+            {
+              "name": "Flags",
+              "aliases": [
+                "follow up",
+                "reminders"
+              ],
+              "children": [
+                {
+                  "keys": "ctrl+1",
+                  "title": "Flag: due today"
+                },
+                {
+                  "keys": "ctrl+2",
+                  "title": "Flag: due tomorrow"
+                },
+                {
+                  "keys": "ctrl+3",
+                  "title": "Flag: due this week"
+                },
+                {
+                  "keys": "ctrl+4",
+                  "title": "Flag: due next week"
+                },
+                {
+                  "keys": "ctrl+5",
+                  "title": "Flag: no due date"
+                },
+                {
+                  "keys": "ctrl+0",
+                  "title": "Mark flag complete"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

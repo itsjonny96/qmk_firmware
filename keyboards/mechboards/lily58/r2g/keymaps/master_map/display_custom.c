@@ -23,6 +23,8 @@
 #include "graphics/ghost_l4.qgf.h"
 #include "graphics/ghost_l5.qgf.h"
 #include "fonts/fn_indicator.qff.h"
+#include "cheatsheets/cheatsheet_qmk.h"
+#include "cheatsheets/cheatsheet_render.h"
 
 #define UI_LCD_WIDTH    135
 #define UI_LCD_HEIGHT   240
@@ -478,6 +480,16 @@ bool display_custom_toggle_stock_ui(void) {
 static void screen_frame(void) {
   if (screen_suspended) return; // already blanked in display_custom_set_suspended()
 
+  if (cs_qmk_active()) {
+    // Cheatsheet mode fully owns both screens while active: no ghost
+    // walking/RPC, no stock UI, nothing else draws. Whatever was showing
+    // before (ghost or stock) simply resumes here once this stops being
+    // true, since neither branch below ever ran or touched its own state
+    // in the meantime.
+    cs_qmk_frame();
+    return;
+  }
+
   if (screen_show_stock) {
     display_task_kb(); // stock renderer draws + blits its own frame, own idle-dim logic
     return;             // ghost stays frozen wherever it was — no walking/RPC while hidden
@@ -524,6 +536,7 @@ bool display_init_user(void) {
     ghost_decode_frame(left_gfx[i], ghost_bitmap_left[i]);
   }
   fn_indicator_font = qp_load_font_mem(font_fn_indicator);
+  cs_render_init();
 
   qp_rect(surface, 0, 0, UI_LCD_WIDTH - 1, UI_LCD_HEIGHT - 1, 0, 0, 0, true);
   qp_surface_draw(surface, lcd, UI_LCD_OFFSET_X, UI_LCD_OFFSET_Y, false);
