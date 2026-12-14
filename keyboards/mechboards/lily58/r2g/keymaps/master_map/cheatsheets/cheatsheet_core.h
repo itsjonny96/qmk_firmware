@@ -67,6 +67,16 @@ typedef struct {
     char     query[CS_MAX_QUERY];
     uint16_t results[CS_MAX_RESULTS];
     uint8_t  nresults;
+    // True once a query edit (char typed/erased) hasn't been reflected in
+    // results/nresults yet. This file has no notion of real elapsed time,
+    // so it never clears this on its own timer -- host glue (cs_qmk.c)
+    // decides *when* enough of a typing pause has passed to call
+    // cs_search_flush(), deferring the actual (expensive, full-tree) scan
+    // out of the per-keystroke path. A caller that needs guaranteed-fresh
+    // results right now (e.g. before acting on the highlighted entry) must
+    // call cs_search_flush() itself first -- see handle_search()'s ENTER
+    // case for the one place inside this file that does.
+    bool     search_due;
 
     uint8_t  detail_scroll;   // DETAIL only: wrapped-line offset into the current leaf's desc (j/k)
     uint8_t  detail_hscroll;  // DETAIL only: character offset into the title/key text (h/l)
@@ -106,6 +116,11 @@ void cs_breadcrumb(const cs_state_t *st, char *out, uint16_t n, uint8_t cols);
 uint16_t cs_scroll_for(uint16_t cursor, uint16_t count, uint8_t rows);
 
 void cs_search(cs_state_t *st);  // recompute st->results/nresults from st->query + st->node scope
+
+// Runs cs_search() if (and only if) search_due is set, then clears it.
+// Cheap no-op otherwise, so callers can call this unconditionally rather
+// than checking search_due themselves first.
+void cs_search_flush(cs_state_t *st);
 
 // What crosses the split link. No scroll/detail_node/stack: the slave
 // re-derives everything it needs to render (list contents, preview target,

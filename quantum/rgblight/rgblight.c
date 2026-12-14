@@ -876,8 +876,6 @@ void rgblight_set(void) {
         rgblight_layers_write();
     }
 #endif
-    rgblight_driver.setleds(start_led, num_leds);
-}
 
     rgblight_driver.flush();
 }

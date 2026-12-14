@@ -557,22 +557,28 @@ static void draw_detail_name(const cs_state_t *st) {
     qp_rect(surface, 0, 0, UI_LCD_WIDTH - 1, UI_LCD_HEIGHT - 1, HSV_BG, true);
 
     // Two-row contrastful header: the high-level system this shortcut
-    // belongs to (Chrome, tmux, Outlook, ...) on top in the chrome font,
-    // the shortcut's own title below it in the larger query font -- so
-    // landing on a leaf tells you both "where you are" and "what this is"
-    // at a glance, not just the latter.
-    uint16_t header_h = (uint16_t)(SM_ROW_H + QUERY_ROW_H);
+    // belongs to (Chrome, tmux, Outlook, ...) on top, the shortcut's own
+    // title below it -- so landing on a leaf tells you both "where you
+    // are" and "what this is" at a glance, not just the latter. Both rows
+    // share font_query (bumped up from font_sm 10.13.2026 -- the system
+    // name was noticeably harder to read than everything below it).
+    uint16_t header_h = (uint16_t)(QUERY_ROW_H * 2);
     qp_rect(surface, 0, 0, UI_LCD_WIDTH - 1, header_h - 1, HSV_SELECT_BG, true);
 
     char sysbuf[24];
     cs_system_name(node, sysbuf, sizeof(sysbuf));
-    qp_drawtext_recolor(surface, 1, 0, font_sm, sysbuf, HSV_SELECT_FG, HSV_SELECT_BG);
+    // font_query's wider glyphs can run the longest real system name
+    // ("telescope.nvim", 14 chars) past the screen edge where font_sm
+    // never would have -- fit_text it the same as the title line below.
+    char sysfit[24];
+    fit_text(font_query, sysbuf, sysfit, sizeof(sysfit), UI_LCD_WIDTH - 2);
+    qp_drawtext_recolor(surface, 1, 0, font_query, sysfit, HSV_SELECT_FG, HSV_SELECT_BG);
 
     size_t      title_len = strlen(n->name);
     uint16_t    skip      = (st->detail_hscroll < title_len) ? st->detail_hscroll : (uint16_t)(title_len > 0 ? title_len - 1 : 0);
     char titlebuf[40];
     fit_text(font_query, n->name + skip, titlebuf, sizeof(titlebuf), UI_LCD_WIDTH - 2);
-    qp_drawtext_recolor(surface, 1, SM_ROW_H, font_query, titlebuf, HSV_SELECT_FG, HSV_SELECT_BG);
+    qp_drawtext_recolor(surface, 1, QUERY_ROW_H, font_query, titlebuf, HSV_SELECT_FG, HSV_SELECT_BG);
 
     if (n->desc) {
         draw_desc(n->desc, header_h, CS_DETAIL_VISIBLE_LINES, st->detail_scroll);

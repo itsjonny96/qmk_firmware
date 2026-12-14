@@ -9,3 +9,7 @@
 // Apple VID/PID (see config.h) — macOS ignores the reserved-byte signal
 // from any other vendor.
 void apple_fn_arrow(bool pressed, uint8_t arrow_kc);
+
+// APPLE_FN + modifiers + key (e.g. Ctrl+Globe+Left for iPad window tiling).
+// `mods` is a MOD_BIT() mask (0 for none). Same requirements as above.
+void apple_fn_chord(bool pressed, uint8_t mods, uint8_t kc);

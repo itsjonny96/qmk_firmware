@@ -8,6 +8,17 @@
 static cs_state_t g_state;
 static bool       g_active = false;
 
+// SEARCH DEBOUNCE -- cs_search() scans all CS_NODE_COUNT nodes with up to
+// 4 query tokens x up to 4 anchor tries each; calling it synchronously on
+// every single keystroke (handle_search() used to, see cheatsheet_core.c's
+// search_due comment) made fast typing feel laggy. Instead, core.c just
+// marks search_due and keeps echoing the query text immediately; this file
+// tracks real elapsed time and only pays for the actual scan once typing
+// has paused for CS_SEARCH_DEBOUNCE_MS, checked once per screen frame tick
+// (cs_qmk_frame(), ~33ms) rather than per keystroke.
+#define CS_SEARCH_DEBOUNCE_MS 100
+static uint32_t last_edit_time = 0;
+
 bool cs_qmk_active(void) {
     return g_active;
 }
@@ -129,6 +140,7 @@ void cs_qmk_key(uint16_t keycode, keyrecord_t *record) {
     if (!translate_key(keycode, record->event.pressed, &key, &mods)) return;
 
     cs_key(&g_state, key, mods);
+    if (g_state.search_due) last_edit_time = timer_read32();
     if (g_state.mode == CS_OFF) {
         cs_qmk_exit();
         return;
@@ -143,5 +155,8 @@ void cs_qmk_key(uint16_t keycode, keyrecord_t *record) {
 
 void cs_qmk_frame(void) {
     if (!g_active) return;
+    if (g_state.search_due && timer_elapsed32(last_edit_time) >= CS_SEARCH_DEBOUNCE_MS) {
+        cs_search_flush(&g_state);
+    }
     cs_render_frame(&g_state);
 }

@@ -197,6 +197,10 @@ static void test_detail_mode(void) {
 // -------------------------------------------------------------- search ---
 static void type_query(cs_state_t *st, const char *q) {
     for (const char *p = q; *p; p++) press_char(st, *p);
+    // Production code defers the actual search until typing pauses (see
+    // search_due in cheatsheet_core.h) -- flush now so tests can check
+    // nresults/results immediately after typing, same as before that change.
+    cs_search_flush(st);
 }
 
 static void test_search(void) {

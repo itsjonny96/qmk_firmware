@@ -15,8 +15,7 @@ enum tap_dance_index {
 };
 
 enum custom_keycodes {
-  U_ENT_DELAY = SAFE_RANGE,
-  U_UG_R,
+  U_UG_R = SAFE_RANGE,
   U_UG_G,
   U_UG_B,
   U_SCREEN_TOGGLE,
@@ -84,34 +83,6 @@ tap_dance_action_t tap_dance_actions[] = {
 static RGB underglow_base_rgb = {255, 60, 0}; // amber-red default
 #define UNDERGLOW_RGB_STEP 16
 
-// DELAYED ENTER — mirrors macOS's caps lock debounce: a light/accidental tap
-// is swallowed entirely, only a press held past ENT_DELAY_MS actually sends
-// Enter. Register is deferred rather than immediate so a quick tap never
-// reaches the host at all.
-#define ENT_DELAY_MS 100
-
-static deferred_token ent_delay_token      = INVALID_DEFERRED_TOKEN;
-static bool            ent_delay_registered = false;
-
-static uint32_t ent_delay_callback(uint32_t trigger_time, void *cb_arg) {
-  register_code(KC_ENT);
-  ent_delay_registered = true;
-  ent_delay_token       = INVALID_DEFERRED_TOKEN;
-  // Caps Word never learns about this key on its own: process_record_kb (and
-  // so U_ENT_DELAY's own process_record_user case below, which always
-  // returns false to own the deferred-register timing) runs BEFORE
-  // process_caps_word in process_record_quantum()'s && chain (quantum.c), so
-  // returning false here short-circuits the chain and process_caps_word is
-  // never even called for this keycode -- caps_word_press_user()'s
-  // continue/break list (caps_word_dance.c) is simply never consulted.
-  // Breaking it manually right here, at the moment Enter actually sends
-  // (not on every tap -- a swallowed accidental tap below ENT_DELAY_MS never
-  // reaches this line at all), matches what a real Enter keypress would've
-  // done to Caps Word by default.
-  if (is_caps_word_on()) caps_word_off();
-  return 0;
-}
-
 // Defined below in SPLIT SYNC — forward-declared here since process_record_user
 // (this function) needs it and sits earlier in the file.
 static void screen_mode_sync_send(bool show_stock);
@@ -135,21 +106,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
   }
 
   switch (keycode) {
-    case U_ENT_DELAY:
-      if (record->event.pressed) {
-        ent_delay_registered = false;
-        ent_delay_token       = defer_exec(ENT_DELAY_MS, ent_delay_callback, NULL);
-      } else {
-        if (ent_delay_token != INVALID_DEFERRED_TOKEN) {
-          cancel_deferred_exec(ent_delay_token);
-          ent_delay_token = INVALID_DEFERRED_TOKEN;
-        }
-        if (ent_delay_registered) {
-          unregister_code(KC_ENT);
-          ent_delay_registered = false;
-        }
-      }
-      return false;
     case U_UG_R:
       if (record->event.pressed) underglow_base_rgb.r += UNDERGLOW_RGB_STEP; // wraps 255->0
       return false;
@@ -189,7 +145,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 // real held LSFT/RSFT) and tap the other before its own hold term elapses —
 // its tap action sends KC_LBRC/KC_RBRC as usual, and the OS applies the
 // already-held Shift to it, same as standard Shift+[ / Shift+] on any
-// keyboard. PGUP and U_ENT_DELAY no longer special-case Shift (removed
+// keyboard. PGUP and Enter no longer special-case Shift (removed
 // 09.17.2026 — it made Shift+Enter unreachable, since holding either
 // space-cadet key and tapping the Enter-key position always produced }
 // instead of a real Shift+Enter).
@@ -373,55 +329,11 @@ static void screen_mode_sync_send(bool show_stock) {}
 
 // Underglow LEDs (flags: 2 in keyboard.json) sit on the same chain as the
 // per-key LEDs but are driven independently of RM_TOGG/RM_NEXT/etc. so the
-// per-key effect selection never touches them. Default: a two-beat amber-red
-// "heartbeat" pulse. Layer changes and caps lock override that with a solid
+// per-key effect selection never touches them. Off at `_BASE` idle (removed
+// the old two-beat amber-red "heartbeat" pulse 10.13.2026 — underglow_base_rgb
+// and the U_UG_R/G/B tweak keys on _FN2 were the heartbeat's only consumer,
+// now unused). Layer changes and caps lock still override with a solid
 // indicator color.
-
-#define HEARTBEAT_BASE_SCALE  12   // resting glow between beats
-#define HEARTBEAT_PEAK1_SCALE 255  // primary beat ("lub")
-#define HEARTBEAT_PEAK2_SCALE 170  // echo beat ("dub"), softer than the first
-#define HEARTBEAT_BEAT1_LEN 140
-#define HEARTBEAT_GAP_LEN   90
-#define HEARTBEAT_BEAT2_LEN 120
-// Rest fills out whatever's left of the cycle to hit 40bpm (60000ms / 40 = 1500ms/beat).
-#define HEARTBEAT_REST_LEN  (1500 - HEARTBEAT_BEAT1_LEN - HEARTBEAT_GAP_LEN - HEARTBEAT_BEAT2_LEN)
-#define HEARTBEAT_PERIOD    (HEARTBEAT_BEAT1_LEN + HEARTBEAT_GAP_LEN + HEARTBEAT_BEAT2_LEN + HEARTBEAT_REST_LEN)
-
-// Linear rise-then-fall envelope from `base` up to `peak` and back, over a
-// window `len` ms long, at position `local_phase` within that window.
-static uint8_t heartbeat_triangle(uint16_t local_phase, uint16_t len, uint8_t base, uint8_t peak) {
-  uint16_t half = len / 2;
-  if (local_phase < half) {
-    return base + (uint8_t)(((uint32_t)(peak - base) * local_phase) / half);
-  } else {
-    return peak - (uint8_t)(((uint32_t)(peak - base) * (local_phase - half)) / half);
-  }
-}
-
-static void underglow_heartbeat(uint8_t led_min, uint8_t led_max) {
-  uint16_t phase = (uint16_t)(timer_read() % HEARTBEAT_PERIOD);
-  uint8_t  scale;
-
-  if (phase < HEARTBEAT_BEAT1_LEN) {
-    scale = heartbeat_triangle(phase, HEARTBEAT_BEAT1_LEN, HEARTBEAT_BASE_SCALE, HEARTBEAT_PEAK1_SCALE);
-  } else if (phase < HEARTBEAT_BEAT1_LEN + HEARTBEAT_GAP_LEN) {
-    scale = HEARTBEAT_BASE_SCALE;
-  } else if (phase < HEARTBEAT_BEAT1_LEN + HEARTBEAT_GAP_LEN + HEARTBEAT_BEAT2_LEN) {
-    scale = heartbeat_triangle(phase - HEARTBEAT_BEAT1_LEN - HEARTBEAT_GAP_LEN, HEARTBEAT_BEAT2_LEN, HEARTBEAT_BASE_SCALE, HEARTBEAT_PEAK2_SCALE);
-  } else {
-    scale = HEARTBEAT_BASE_SCALE;
-  }
-
-  uint8_t r = (uint8_t)(((uint16_t)underglow_base_rgb.r * scale) / 255);
-  uint8_t g = (uint8_t)(((uint16_t)underglow_base_rgb.g * scale) / 255);
-  uint8_t b = (uint8_t)(((uint16_t)underglow_base_rgb.b * scale) / 255);
-
-  for (uint8_t i = led_min; i < led_max; i++) {
-    if (HAS_FLAGS(g_led_config.flags[i], LED_FLAG_UNDERGLOW)) {
-      rgb_matrix_set_color(i, r, g, b);
-    }
-  }
-}
 
 static void underglow_solid(uint8_t led_min, uint8_t led_max, uint8_t r, uint8_t g, uint8_t b) {
   for (uint8_t i = led_min; i < led_max; i++) {
@@ -441,7 +353,7 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     underglow_solid(led_min, led_max, RGB_BLUE);
   }
   if (get_highest_layer(layer_state) == _BASE) {
-    underglow_heartbeat(led_min, led_max);
+    underglow_solid(led_min, led_max, 0, 0, 0);
   }
 
   if (caps_word_active()) {
@@ -528,7 +440,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * | Tab  |   Q  |   W  |   E  |   R  |   T  |                    |   Y  |   U  |   I  |   O  |   P  |  \   |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
  * |CW_TOG|   A  |   S  |   D  |   F  |   G  |-------.    ,-------|   H  |   J  |   K  |   L  |   ;  |  '   |
- * |------+------+------+------+------+------| PGDN  |    |ENT(dly)------+------+------+------+------+------|
+ * |------+------+------+------+------+------| PGDN  |    |ENT     ------+------+------+------+------+------|
  * |[/LSft|   Z  |   X  |   C  |   V  |   B  |-------|    |-------|   N  |   M  |   ,  |   .  |   /  |]/RSft|
  * `-----------------------------------------/       /     \      \-----------------------------------------'
  *                   | LCTL | LALT | LGUI | /Space  /       \Space \  |RAlt  |BackSP| RCTL |
@@ -537,7 +449,6 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  *                    Left Encoder Press (MUTE)                          Right Encoder Press (MPLY)
  *
  * Combo: Z+X+C together → macOS Lock Screen (Ctrl+Cmd+Q)
- * ENT(dly): Enter only registers if held past ENT_DELAY_MS (100ms) — a quick/accidental tap is ignored
  * CW_TOG (TD_CW) here (not FN1) so Caps Word is one tap away on base — see
  * CAPS WORD DANCE above: 1/2/3 taps = Caps Word held across 1/2/3 words,
  * hold = traditional Caps Lock (FN1's old dedicated CAPS key is gone, this
@@ -546,7 +457,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * [/LSft, ]/RSft: space-cadet-style shifts — tap alone sends [ / ], held (or
  * combined with typing) is Shift. See the HOLD-ON-OTHER-KEY-PRESS comment
  * above for the tap-hold tuning and how holding one and tapping the other
- * gives { / } for free — PGDN/ENT(dly) no longer special-case Shift.
+ * gives { / } for free — PGDN/Enter no longer special-case Shift.
  *
  * PGDN/PGUP live on this one physical position across two layers: BASE
  * (here) sends PGDN, FN2 (held via the left thumb) sends PGUP instead — see
@@ -557,7 +468,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   QK_GESC,  KC_1,   KC_2,    KC_3,    KC_4,    KC_5,                     KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    TD(TD_MINS_EQL),
   KC_TAB,   KC_Q,   KC_W,    KC_E,    KC_R,    KC_T,                     KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,    KC_BSLS,
   TD(TD_CW), KC_A,  KC_S,    KC_D,    KC_F,    KC_G,                     KC_H,    KC_J,    KC_K,    KC_L,    KC_SCLN, KC_QUOT,
-  MT(MOD_LSFT, KC_LBRC), KC_Z, KC_X, KC_C, KC_V, KC_B, KC_PGDN, U_ENT_DELAY, KC_N, KC_M, KC_COMM, KC_DOT, KC_SLSH, MT(MOD_RSFT, KC_RBRC),
+  MT(MOD_LSFT, KC_LBRC), KC_Z, KC_X, KC_C, KC_V, KC_B, KC_PGDN, KC_ENT, KC_N, KC_M, KC_COMM, KC_DOT, KC_SLSH, MT(MOD_RSFT, KC_RBRC),
                   KC_LCTL, KC_LALT, KC_LGUI, LT(_FN2, KC_SPC), LT(_FN1, KC_SPC), KC_RALT, KC_BSPC, KC_RCTL,
                   //Left Encoder Press                                                  Right Encoder Press
                   KC_MUTE,                                                                         KC_MPLY
@@ -587,7 +498,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * left/right shortcut. QMK sends held mods + tap as a single keycode, so no
  * custom macro code is needed for this.
  *
- * SELD sits where PGDN used to (_BASE's PGDN/ENT(dly)-row extra key) —
+ * SELD sits where PGDN used to (_BASE's PGDN/Enter-row extra key) —
  * TD(TD_SELD): tap = LSA(KC_DOWN), double tap = LSA(KC_UP), the same
  * Option+Shift treatment as SELL/SELR but Down/Up instead of Left/Right
  * (macOS select-to-next/previous-paragraph in most Cocoa text views). See
@@ -644,7 +555,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * cheatsheets/ for the feature itself and the _CHEAT layer below for what
  * takes over the keyboard while it's active.
  *
- * PGUP sits at _BASE's PGDN/ENT(dly)-row extra key — the inverse of BASE's
+ * PGUP sits at _BASE's PGDN/Enter-row extra key — the inverse of BASE's
  * own PGDN at the same physical position, so holding FN2 (left thumb space)
  * flips that one key from PGDN to PGUP instead of adding a new one.
  *

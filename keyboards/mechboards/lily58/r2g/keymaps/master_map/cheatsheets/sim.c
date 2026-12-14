@@ -171,6 +171,10 @@ int main(void) {
         uint8_t  mods;
         cs_key_t key = read_key(&mods);
         cs_key(&st, key, mods);
+        // No real typing-speed concern on a desktop terminal -- flush any
+        // deferred search immediately instead of reproducing the firmware's
+        // debounce, so this still feels instant for feel-testing.
+        cs_search_flush(&st);
         if (st.dirty) {
             render(&st);
             st.dirty = false;

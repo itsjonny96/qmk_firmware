@@ -161,7 +161,9 @@ class Compiler:
 
             aliases = node_json.get('aliases', [])
             own_hay_parts = [name.lower()] + [a.lower() for a in aliases]
-            hay = ' '.join(ancestor_hay + own_hay_parts)
+            # Own text first, ancestor breadcrumb appended after -- see the
+            # leaf branch below for why order here isn't cosmetic.
+            hay = ' '.join(own_hay_parts + ancestor_hay)
             desc = node_json.get('desc')
             if self.hay_include_desc and desc:
                 hay += ' ' + desc.lower()
@@ -223,7 +225,22 @@ class Compiler:
 
             own_hay_parts = [title.lower()] + [k.lower() for k in keywords] + [a.lower() for a in aliases]
             own_hay_parts += raw_tokens if has_keys else [display.lower()]
-            hay = ' '.join(ancestor_hay + own_hay_parts)
+            # Own text first, ancestor breadcrumb appended after. cs_search's
+            # match_token() caps how many occurrences of a query token's
+            # first letter it'll try as an anchor (MATCH_MAX_ANCHORS, see
+            # cheatsheet_core.c) for performance -- with ancestors prepended,
+            # a multi-level breadcrumb (e.g. "terminal term cli shell tui
+            # tmux mux terminal multiplexer") can burn through that whole
+            # budget on decoy letters before the search ever tries anchoring
+            # on this leaf's own, most-relevant text, which never gets
+            # considered at all. Concretely: a leaf titled "Move pane left"
+            # under Terminal > tmux > Panes scored *below* dozens of
+            # unrelated entries for the query "move pane", because every
+            # anchor try for "move" landed on an 'm' from
+            # terminal/term/tmux/mux/terminal/multiplexer first and the
+            # search gave up before ever reaching the leaf's own "move".
+            # Own-text-first fixes this without touching the matcher itself.
+            hay = ' '.join(own_hay_parts + ancestor_hay)
             desc = node_json.get('desc')
             if self.hay_include_desc and desc:
                 hay += ' ' + desc.lower()

@@ -15,3 +15,25 @@ void apple_fn_arrow(bool pressed, uint8_t arrow_kc) {
     send_keyboard_report();
   }
 }
+
+// Generalised apple_fn_arrow(): AP_FN + any modifiers + any basic keycode in
+// two reports (AP_FN + mods, then the key), e.g. Ctrl+Globe+Left (iPadOS
+// window tiling). `mods` is a MOD_BIT() mask. On release the key goes first
+// (AP_FN + mods still down), then everything else drops.
+void apple_fn_chord(bool pressed, uint8_t mods, uint8_t kc) {
+  if (pressed) {
+    add_apple_fn(keyboard_report);
+    // Send AP_FN (+ mods) as its own report *before* the key. register_mods()
+    // is a no-op for mods == 0, so without this explicit send a bare Globe+key
+    // chord would go out as a single report — iPadOS ignores that (Globe+H,
+    // Globe+A, ...), while chords with a modifier (Ctrl+Globe+Arrow) worked.
+    add_mods(mods);
+    send_keyboard_report();
+    register_code(kc);
+  } else {
+    unregister_code(kc);
+    unregister_mods(mods);
+    del_apple_fn(keyboard_report);
+    send_keyboard_report();
+  }
+}

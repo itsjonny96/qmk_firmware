@@ -4,7 +4,7 @@
 #include <stdint.h>
 
 #define CS_SCHEMA        1
-#define CS_NODE_COUNT    737
+#define CS_NODE_COUNT    804
 #define CS_ROOT          0xFFFFu
 #define CS_TOP_COUNT     8
 #define CS_MAX_DEPTH     5

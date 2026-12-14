@@ -205,25 +205,50 @@ static bool match_from(const char *tok, uint8_t tok_len, const char *hay, int ha
 // instead of its true best.
 #define MATCH_MAX_ANCHORS 4
 
+// Two passes over candidate anchors, both still bounded by the same shared
+// MATCH_MAX_ANCHORS budget: word-boundary occurrences of tok[0] first, then
+// mid-word occurrences with whatever budget pass 1 didn't spend. A real
+// match in this space-separated haystack (tags/titles/keywords, not prose)
+// overwhelmingly starts at a word boundary; a decoy letter buried mid-word
+// in an unrelated ancestor tag (e.g. the 'e' in "messengers", or the 'm' in
+// "terminal") isn't. Without this split, a long breadcrumb/alias chain full
+// of such decoys could burn the entire anchor budget before the search ever
+// tried the one anchor that was actually a real match -- concretely, this
+// is why "new email" never found the "New message" leaf (its only relevant
+// 'e' is in the ancestor alias "email", but "messengers"' three mid-word
+// e's exhausted the 4-anchor cap first) until this fix. Mid-word anchors
+// still get tried (never fully excluded) so an intentional mid-word/
+// abbreviation match like "ulti" against "multiplexer" still works -- they
+// just no longer starve out a word-initial match sitting right next to them.
+static bool try_anchors(const char *tok, uint8_t tok_len, const char *hay, int hay_len,
+                         bool want_word_boundary, uint8_t *tries, bool *any, int16_t *best) {
+    for (int a = 0; a + tok_len <= hay_len && *tries < MATCH_MAX_ANCHORS; a++) {
+        if (hay[a] != tok[0]) continue;
+        bool at_boundary = (a == 0 || hay[a - 1] == ' ');
+        if (at_boundary != want_word_boundary) continue;
+        (*tries)++;
+        int16_t sc;
+        int     span;
+        if (match_from(tok, tok_len, hay, hay_len, a, &sc, &span)) {
+            if (!*any || sc > *best) *best = sc;
+            *any = true;
+            // A fully-contiguous run (span == tok_len-1) is as tight as any
+            // match can get; no later anchor can meaningfully beat it, so
+            // stop scanning instead of trying the rest of the cap.
+            if (span == tok_len - 1) return true;
+        }
+    }
+    return false;
+}
+
 static bool match_token(const char *tok, uint8_t tok_len, const char *hay, int16_t *out_score) {
     int     hay_len = (int)strlen(hay);
     bool    any     = false;
     int16_t best    = 0;
     uint8_t tries   = 0;
 
-    for (int a = 0; a + tok_len <= hay_len && tries < MATCH_MAX_ANCHORS; a++) {
-        if (hay[a] != tok[0]) continue;
-        tries++;
-        int16_t sc;
-        int     span;
-        if (match_from(tok, tok_len, hay, hay_len, a, &sc, &span)) {
-            if (!any || sc > best) best = sc;
-            any = true;
-            // A fully-contiguous run (span == tok_len-1) is as tight as any
-            // match can get; no later anchor can meaningfully beat it, so
-            // stop scanning instead of trying the rest of the cap.
-            if (span == tok_len - 1) break;
-        }
+    if (!try_anchors(tok, tok_len, hay, hay_len, true, &tries, &any, &best)) {
+        try_anchors(tok, tok_len, hay, hay_len, false, &tries, &any, &best);
     }
     if (!any) return false;
     *out_score += best;
@@ -297,6 +322,12 @@ void cs_search(cs_state_t *st) {
 
     st->nresults = ntop;
     memcpy(st->results, top_node, ntop * sizeof(uint16_t));
+}
+
+void cs_search_flush(cs_state_t *st) {
+    if (!st->search_due) return;
+    cs_search(st);
+    st->search_due = false;
 }
 
 // ------------------------------------------------------------- MODES -----
@@ -401,14 +432,17 @@ static void handle_search(cs_state_t *st, cs_key_t key, uint8_t mods) {
         if (st->qlen < CS_MAX_QUERY - 1) {
             st->query[st->qlen++] = key.ch;
             st->cursor             = 0;
-            cs_search(st);
+            // Deferred -- see search_due's comment in cheatsheet_core.h.
+            // Host glue calls cs_search_flush() once typing pauses instead
+            // of paying for a full-tree scan on every single keystroke.
+            st->search_due = true;
             st->dirty = true;
         }
     } else if (key.kind == CS_K_BSPC) {
         if (st->qlen > 0) {
             st->qlen--;
             st->cursor = 0;
-            cs_search(st);
+            st->search_due = true;
         } else {
             st->mode = CS_BROWSE;
         }
@@ -422,6 +456,13 @@ static void handle_search(cs_state_t *st, cs_key_t key, uint8_t mods) {
         if (st->cursor > 0) st->cursor--;
         st->dirty = true;
     } else if (key.kind == CS_K_ENTER) {
+        // Unlike the branches above, this acts on a result right now rather
+        // than just moving a cursor through whatever's currently on screen
+        // -- descending into a stale (pre-debounce) result would be a real
+        // correctness bug, not just a display lag, so force the pending
+        // search to run first if one is due.
+        cs_search_flush(st);
+        count = cs_visible_count(st);
         if (count > 0) descend_into(st, cs_visible_node(st, st->cursor));
     } else if (key.kind == CS_K_ESC) {
         st->mode  = CS_BROWSE;

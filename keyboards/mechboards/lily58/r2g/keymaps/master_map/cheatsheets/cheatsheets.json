@@ -3354,6 +3354,538 @@
               ]
             }
           ]
+        },
+        {
+          "name": "taskwarrior-tui",
+          "aliases": [
+            "taskwarrior",
+            "task warrior",
+            "tw",
+            "task"
+          ],
+          "source": "https://kdheepak.com/taskwarrior-tui/keybindings/",
+          "children": [
+            {
+              "name": "General",
+              "children": [
+                {
+                  "keys": "esc",
+                  "title": "Exit current action",
+                  "keywords": [
+                    "cancel",
+                    "close"
+                  ]
+                },
+                {
+                  "keys": "]",
+                  "title": "Next view",
+                  "keywords": [
+                    "switch",
+                    "tab"
+                  ]
+                },
+                {
+                  "keys": "[",
+                  "title": "Previous view",
+                  "keywords": [
+                    "switch",
+                    "tab"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Task Report",
+              "children": [
+                {
+                  "keys": "/",
+                  "title": "Filter task report",
+                  "keywords": [
+                    "search",
+                    "find"
+                  ]
+                },
+                {
+                  "keys": "a",
+                  "title": "Add new task",
+                  "keywords": [
+                    "create",
+                    "new"
+                  ]
+                },
+                {
+                  "keys": "d",
+                  "title": "Mark task as done",
+                  "keywords": [
+                    "complete",
+                    "finish"
+                  ]
+                },
+                {
+                  "keys": "e",
+                  "title": "Open selected task in editor",
+                  "keywords": [
+                    "edit"
+                  ]
+                },
+                {
+                  "keys": "y",
+                  "title": "Duplicate tasks",
+                  "keywords": [
+                    "copy",
+                    "clone"
+                  ]
+                },
+                {
+                  "keys": "j",
+                  "title": "Move down in task report",
+                  "keywords": [
+                    "down",
+                    "navigate"
+                  ]
+                },
+                {
+                  "keys": "k",
+                  "title": "Move up in task report",
+                  "keywords": [
+                    "up",
+                    "navigate"
+                  ]
+                },
+                {
+                  "keys": "J",
+                  "title": "Move page down in task report",
+                  "keywords": [
+                    "pagedown",
+                    "scroll"
+                  ]
+                },
+                {
+                  "keys": "K",
+                  "title": "Move page up in task report",
+                  "keywords": [
+                    "pageup",
+                    "scroll"
+                  ]
+                },
+                {
+                  "keys": "g",
+                  "title": "Go to top",
+                  "keywords": [
+                    "first",
+                    "top"
+                  ]
+                },
+                {
+                  "keys": "G",
+                  "title": "Go to bottom",
+                  "keywords": [
+                    "last",
+                    "bottom"
+                  ]
+                },
+                {
+                  "keys": "l",
+                  "title": "Log new task",
+                  "desc": "Record a task that's already complete",
+                  "keywords": [
+                    "create",
+                    "record"
+                  ]
+                },
+                {
+                  "keys": "m",
+                  "title": "Modify selected task",
+                  "keywords": [
+                    "edit",
+                    "change"
+                  ]
+                },
+                {
+                  "keys": "q",
+                  "title": "Quit",
+                  "keywords": [
+                    "exit"
+                  ]
+                },
+                {
+                  "keys": "s",
+                  "title": "Toggle start and stop",
+                  "keywords": [
+                    "timer",
+                    "track"
+                  ]
+                },
+                {
+                  "keys": "t",
+                  "title": "Toggle quick-tag",
+                  "desc": "Default quick-tag is \"next\"",
+                  "keywords": [
+                    "tag",
+                    "label"
+                  ]
+                },
+                {
+                  "keys": "u",
+                  "title": "Undo",
+                  "keywords": [
+                    "revert"
+                  ]
+                },
+                {
+                  "keys": "v",
+                  "title": "Toggle mark on selected",
+                  "keywords": [
+                    "select",
+                    "multi"
+                  ]
+                },
+                {
+                  "keys": "V",
+                  "title": "Toggle marks on all tasks",
+                  "desc": "Applies to all tasks in the current filter",
+                  "keywords": [
+                    "select",
+                    "multi",
+                    "all"
+                  ]
+                },
+                {
+                  "keys": "x",
+                  "title": "Delete",
+                  "keywords": [
+                    "remove",
+                    "trash"
+                  ]
+                },
+                {
+                  "keys": "z",
+                  "title": "Toggle task info view",
+                  "keywords": [
+                    "info",
+                    "detail"
+                  ]
+                },
+                {
+                  "keys": "A",
+                  "title": "Annotate current task",
+                  "keywords": [
+                    "note",
+                    "comment"
+                  ]
+                },
+                {
+                  "keys": "ctrl+e",
+                  "title": "Scroll task details view down one line",
+                  "keywords": [
+                    "scroll",
+                    "detail"
+                  ]
+                },
+                {
+                  "keys": "ctrl+y",
+                  "title": "Scroll task details view up one line",
+                  "keywords": [
+                    "scroll",
+                    "detail"
+                  ]
+                },
+                {
+                  "keys": "!",
+                  "title": "Custom shell command",
+                  "keywords": [
+                    "shell",
+                    "exec"
+                  ]
+                },
+                {
+                  "literal": "1-9",
+                  "title": "Run user-defined shortcut",
+                  "desc": "Press a digit 1-9 to run the corresponding configured shortcut",
+                  "keywords": [
+                    "shortcut",
+                    "macro"
+                  ]
+                },
+                {
+                  "keys": ": :",
+                  "title": "Jump to task id",
+                  "desc": "Type :: then the task id",
+                  "keywords": [
+                    "goto",
+                    "find"
+                  ]
+                },
+                {
+                  "keys": "c",
+                  "title": "Open context switcher menu",
+                  "keywords": [
+                    "context",
+                    "switch"
+                  ]
+                },
+                {
+                  "keys": "R",
+                  "title": "Open report switcher menu",
+                  "keywords": [
+                    "report",
+                    "switch"
+                  ]
+                },
+                {
+                  "keys": "?",
+                  "title": "Help menu",
+                  "keywords": [
+                    "help"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Filter/Command Prompt",
+              "children": [
+                {
+                  "keys": "right",
+                  "title": "Move forward one character",
+                  "desc": "Also: Ctrl+f",
+                  "keywords": [
+                    "cursor",
+                    "forward"
+                  ]
+                },
+                {
+                  "keys": "left",
+                  "title": "Move backward one character",
+                  "desc": "Also: Ctrl+b",
+                  "keywords": [
+                    "cursor",
+                    "backward"
+                  ]
+                },
+                {
+                  "keys": "backspace",
+                  "title": "Delete one character back",
+                  "desc": "Also: Ctrl+h",
+                  "keywords": [
+                    "delete",
+                    "erase"
+                  ]
+                },
+                {
+                  "keys": "delete",
+                  "title": "Delete one character forward",
+                  "desc": "Also: Ctrl+d",
+                  "keywords": [
+                    "delete",
+                    "erase"
+                  ]
+                },
+                {
+                  "keys": "ctrl+a",
+                  "title": "Go to beginning of line",
+                  "desc": "Also: Home",
+                  "keywords": [
+                    "cursor",
+                    "start"
+                  ]
+                },
+                {
+                  "keys": "ctrl+e",
+                  "title": "Go to end of line",
+                  "desc": "Also: End",
+                  "keywords": [
+                    "cursor",
+                    "end"
+                  ]
+                },
+                {
+                  "keys": "ctrl+k",
+                  "title": "Delete to end of line",
+                  "keywords": [
+                    "delete",
+                    "kill"
+                  ]
+                },
+                {
+                  "keys": "ctrl+u",
+                  "title": "Delete to beginning of line",
+                  "keywords": [
+                    "delete",
+                    "kill"
+                  ]
+                },
+                {
+                  "keys": "ctrl+w",
+                  "title": "Delete previous word",
+                  "keywords": [
+                    "delete",
+                    "word"
+                  ]
+                },
+                {
+                  "keys": "alt+d",
+                  "title": "Delete next word",
+                  "keywords": [
+                    "delete",
+                    "word"
+                  ]
+                },
+                {
+                  "keys": "alt+b",
+                  "title": "Move to previous word",
+                  "keywords": [
+                    "cursor",
+                    "word"
+                  ]
+                },
+                {
+                  "keys": "alt+f",
+                  "title": "Move to next word",
+                  "keywords": [
+                    "cursor",
+                    "word"
+                  ]
+                },
+                {
+                  "keys": "alt+t",
+                  "title": "Transpose words",
+                  "keywords": [
+                    "swap",
+                    "reorder"
+                  ]
+                },
+                {
+                  "keys": "up",
+                  "title": "Go backward in history",
+                  "keywords": [
+                    "history",
+                    "previous"
+                  ]
+                },
+                {
+                  "keys": "down",
+                  "title": "Go forward in history",
+                  "keywords": [
+                    "history",
+                    "next"
+                  ]
+                },
+                {
+                  "keys": "tab",
+                  "title": "Open/cycle tab completion",
+                  "desc": "Also: Ctrl+n",
+                  "keywords": [
+                    "complete",
+                    "autocomplete"
+                  ]
+                },
+                {
+                  "keys": "shift+tab",
+                  "title": "Cycle to previous completion",
+                  "desc": "Also: Ctrl+p (BACKTAB)",
+                  "keywords": [
+                    "complete",
+                    "previous"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Context Switcher",
+              "children": [
+                {
+                  "keys": "j",
+                  "title": "Move forward a context",
+                  "keywords": [
+                    "down",
+                    "next"
+                  ]
+                },
+                {
+                  "keys": "k",
+                  "title": "Move back a context",
+                  "keywords": [
+                    "up",
+                    "previous"
+                  ]
+                },
+                {
+                  "keys": "enter",
+                  "title": "Select highlighted context",
+                  "keywords": [
+                    "choose",
+                    "confirm"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Report Switcher",
+              "children": [
+                {
+                  "keys": "j",
+                  "title": "Move forward a report",
+                  "keywords": [
+                    "down",
+                    "next"
+                  ]
+                },
+                {
+                  "keys": "k",
+                  "title": "Move back a report",
+                  "keywords": [
+                    "up",
+                    "previous"
+                  ]
+                },
+                {
+                  "keys": "enter",
+                  "title": "Select highlighted report",
+                  "keywords": [
+                    "choose",
+                    "confirm"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Calendar",
+              "children": [
+                {
+                  "keys": "j",
+                  "title": "Move forward a year in calendar",
+                  "keywords": [
+                    "next",
+                    "year"
+                  ]
+                },
+                {
+                  "keys": "k",
+                  "title": "Move back a year in calendar",
+                  "keywords": [
+                    "previous",
+                    "year"
+                  ]
+                },
+                {
+                  "keys": "J",
+                  "title": "Move forward a decade in calendar",
+                  "keywords": [
+                    "next",
+                    "decade"
+                  ]
+                },
+                {
+                  "keys": "K",
+                  "title": "Move back a decade in calendar",
+                  "keywords": [
+                    "previous",
+                    "decade"
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },
