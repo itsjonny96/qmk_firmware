@@ -3,6 +3,16 @@
 
 #include QMK_KEYBOARD_H
 
+enum custom_keycodes {
+#ifdef VIA_ENABLE    // If you are using VIA, you can use the same keycodes as the default keymap
+    L_IND = QK_KB_0, // Toggle the Layer Indicators Modes
+    L_CYC            // Cycle through the layers
+#else                // If you are not using VIA, you can use your own keycodes
+    L_IND = SAFE_RANGE,
+    L_CYC
+#endif
+};
+
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     /* LAYER 0
@@ -11,14 +21,14 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
      * |-------+-------+-------|
      * |  STOP |  PLAY | MEDIA |
      * |-------+-------+-------|
-     * | CALC  | MAIL  | PC/FN |
+     * | CALC  | MY PC | L_CYC |
      * `-----------------------'
      */
 
     [0] = LAYOUT_ortho_3x3(
       KC_MPRV, LT(2, KC_MUTE), KC_MNXT, 
       KC_MSTP, KC_MPLY, KC_MSEL,
-      KC_CALC, KC_MAIL, LT(1, KC_MYCM)
+      KC_CALC, KC_MYCM, L_CYC
       ),
 
 
@@ -46,6 +56,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
      * |       |       |       |
      * |-------+-------+-------|
      * |       |       |       |
+     * |-------+-------+-------|
+     * |       |       | L_CYC |
      * `-----------------------'
      */
     
